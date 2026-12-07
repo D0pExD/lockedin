@@ -87,14 +87,16 @@ const AppShell: React.FC = () => {
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row min-h-screen">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen p-5 border-r border-white/8">
-          <div className="flex items-center gap-3 px-2 mb-8">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
-              <Activity className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-2.5 px-2 mb-8">
+            <div className="flex items-center gap-1 select-none">
+              <span className="text-xl font-extrabold tracking-tight text-white">Locked</span>
+              <span className="px-1.5 py-0.5 rounded-md bg-[#0A66C2] text-white text-lg font-extrabold leading-none tracking-tight shadow-md shadow-[#0A66C2]/30">
+                in
+              </span>
             </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight">LOCKED IN</h1>
-              <p className="text-[11px] text-zinc-400">FY BCA • MIT-WPU</p>
-            </div>
+            <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider ml-auto">
+              FY BCA
+            </span>
           </div>
 
           <nav className="space-y-1.5 flex-1">
@@ -165,11 +167,20 @@ const AppShell: React.FC = () => {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+        <main className="flex-1 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 lg:p-8 min-w-0">
           {/* Mobile Header */}
           <header className="flex items-center justify-between mb-5 lg:mb-6">
             <div>
-              <p className="text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">
+              <div className="flex items-center gap-1.5 mb-0.5 lg:hidden">
+                <span className="text-sm font-extrabold tracking-tight text-white">Locked</span>
+                <span className="px-1 py-0.5 rounded bg-[#0A66C2] text-white text-xs font-extrabold leading-none">
+                  in
+                </span>
+                <span className="text-[11px] text-zinc-400 ml-1">
+                  • {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                </span>
+              </div>
+              <p className="hidden lg:block text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">
                 {new Date().toLocaleDateString('en-IN', {
                   weekday: 'long',
                   day: 'numeric',
