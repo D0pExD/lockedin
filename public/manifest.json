@@ -1,0 +1,10 @@
+{
+  "name": "LOCKED IN — FY BCA & Cut",
+  "short_name": "LOCKED IN",
+  "description": "FY BCA Exam Sprint, Fat Loss & Daily Schedule Command Center",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait-primary"
+}

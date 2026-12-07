@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/applerings.tsx","./src/components/examstab.tsx","./src/components/fitnesstab.tsx","./src/components/overviewtab.tsx","./src/components/scheduletab.tsx","./src/context/storecontext.tsx","./src/data/initialdata.ts","./src/lib/supabase.ts"],"version":"5.9.3"}
