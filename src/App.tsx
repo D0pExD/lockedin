@@ -44,6 +44,7 @@ const AppShell: React.FC = () => {
     setSyncId,
     activeToast,
     dismissToast,
+    undoLastAction,
     triggerTestNotification,
     exportBackupJSON,
     resetAllData,
@@ -68,32 +69,38 @@ const AppShell: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -30, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md glass-elevated rounded-full px-5 py-3 flex items-center justify-between gap-3 shadow-2xl border border-white/15"
+            className="fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md glass-elevated rounded-full px-4 py-2.5 flex items-center justify-between gap-2.5 shadow-2xl border border-white/15"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs font-bold truncate">{activeToast.title}</p>
                 <p className="text-[11px] text-zinc-300 truncate">{activeToast.message}</p>
               </div>
             </div>
-            <button onClick={dismissToast} className="text-zinc-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              {activeToast.canUndo && (
+                <button
+                  onClick={undoLastAction}
+                  className="px-2.5 py-1 rounded-full bg-white text-black text-[11px] font-bold hover:bg-zinc-200 transition-colors"
+                >
+                  Undo
+                </button>
+              )}
+              <button onClick={dismissToast} className="text-zinc-400 hover:text-white p-0.5">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row min-h-screen">
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto flex flex-col lg:flex-row min-h-screen">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen p-5 border-r border-white/8">
           <div className="flex items-center gap-2.5 px-2 mb-8">
-            <div className="flex items-center gap-1 select-none">
-              <span className="text-xl font-extrabold tracking-tight text-white">Locked</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#0A66C2] text-white text-lg font-extrabold leading-none tracking-tight shadow-md shadow-[#0A66C2]/30">
-                in
-              </span>
-            </div>
+            <img src="/favicon.svg" alt="Locked in" className="w-8 h-8 rounded-xl shadow-md" />
+            <span className="text-lg font-extrabold tracking-tight text-white">Locked in</span>
             <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider ml-auto">
               FY BCA
             </span>
@@ -171,12 +178,10 @@ const AppShell: React.FC = () => {
           {/* Mobile Header */}
           <header className="flex items-center justify-between mb-5 lg:mb-6">
             <div>
-              <div className="flex items-center gap-1.5 mb-0.5 lg:hidden">
-                <span className="text-sm font-extrabold tracking-tight text-white">Locked</span>
-                <span className="px-1 py-0.5 rounded bg-[#0A66C2] text-white text-xs font-extrabold leading-none">
-                  in
-                </span>
-                <span className="text-[11px] text-zinc-400 ml-1">
+              <div className="flex items-center gap-2 mb-0.5 lg:hidden">
+                <img src="/favicon.svg" alt="Locked in" className="w-5 h-5 rounded-md" />
+                <span className="text-sm font-extrabold tracking-tight text-white">Locked in</span>
+                <span className="text-[11px] text-zinc-400">
                   • {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
               </div>

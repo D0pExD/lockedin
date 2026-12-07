@@ -14,15 +14,23 @@ const SYNC_ID_KEY = 'lockedin_sync_id_v1';
 
 export type SyncStatus = 'synced' | 'syncing' | 'local' | 'error';
 
+interface ToastState {
+  title: string;
+  message: string;
+  canUndo?: boolean;
+}
+
 interface StoreContextValue {
   state: AppState;
   syncStatus: SyncStatus;
   syncId: string;
   setSyncId: (id: string) => void;
-  activeToast: { title: string; message: string } | null;
+  activeToast: ToastState | null;
   dismissToast: () => void;
+  undoLastAction: () => void;
   toggleScheduleBlock: (id: string) => void;
   addMeal: (meal: Omit<MealEntry, 'id' | 'date' | 'time'>) => void;
+  updateMeal: (id: string, updated: Partial<Omit<MealEntry, 'id' | 'date' | 'time'>>) => void;
   removeMeal: (id: string) => void;
   addWater: (ml: number) => void;
   toggleSupplement: (id: string) => void;
@@ -87,9 +95,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(
     isCloudConfigured ? 'syncing' : 'local'
   );
-  const [activeToast, setActiveToast] = useState<{ title: string; message: string } | null>(null);
+  const [activeToast, setActiveToast] = useState<ToastState | null>(null);
   const skipNextPushRef = useRef(false);
   const hasLoadedCloudRef = useRef(false);
+  const undoSnapshotRef = useRef<AppState | null>(null);
 
   const setSyncId = (id: string) => {
     const clean = id.trim() || 'fy-bca-main';
@@ -208,18 +217,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => clearInterval(interval);
   }, [state.reminders]);
 
-  const showToast = (title: string, message: string) => {
-    setActiveToast({ title, message });
+  const showToast = (title: string, message: string, canUndo = false) => {
+    setActiveToast({ title, message, canUndo });
     setTimeout(() => {
       setActiveToast((prev) => (prev?.title === title ? null : prev));
     }, 5000);
   };
 
+  const saveUndoSnapshot = (current: AppState) => {
+    undoSnapshotRef.current = current;
+  };
+
+  const undoLastAction = () => {
+    if (!undoSnapshotRef.current) return;
+    const prevSnap = undoSnapshotRef.current;
+    undoSnapshotRef.current = null;
+    setState(prevSnap);
+    setActiveToast(null);
+  };
+
   const toggleScheduleBlock = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      schedule: prev.schedule.map((b) => (b.id === id ? { ...b, completed: !b.completed } : b)),
-    }));
+    setState((prev) => {
+      saveUndoSnapshot(prev);
+      return {
+        ...prev,
+        schedule: prev.schedule.map((b) => (b.id === id ? { ...b, completed: !b.completed } : b)),
+      };
+    });
+    showToast('Schedule Updated', 'Block status toggled', true);
   };
 
   const addMeal = (meal: Omit<MealEntry, 'id' | 'date' | 'time'>) => {
@@ -233,6 +258,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       time,
     };
     setState((prev) => {
+      saveUndoSnapshot(prev);
       const updatedMeals = [entry, ...prev.meals];
       const todayMeals = updatedMeals.filter((m) => m.date === today);
       const totalCal = todayMeals.reduce((acc, m) => acc + m.calories, 0);
@@ -242,12 +268,29 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       return { ...prev, meals: updatedMeals, dailyHistory: updatedHistory };
     });
-    showToast('Meal Logged', `${meal.name} (+${meal.protein}g protein)`);
+    showToast('Meal Logged', `${meal.name} (+${meal.protein}g protein)`, true);
+  };
+
+  const updateMeal = (id: string, updated: Partial<Omit<MealEntry, 'id' | 'date' | 'time'>>) => {
+    const today = getTodayStr();
+    setState((prev) => {
+      saveUndoSnapshot(prev);
+      const updatedMeals = prev.meals.map((m) => (m.id === id ? { ...m, ...updated } : m));
+      const todayMeals = updatedMeals.filter((m) => m.date === today);
+      const totalCal = todayMeals.reduce((acc, m) => acc + m.calories, 0);
+      const totalProt = todayMeals.reduce((acc, m) => acc + m.protein, 0);
+      const updatedHistory = prev.dailyHistory.map((d, idx) =>
+        idx === prev.dailyHistory.length - 1 ? { ...d, calories: totalCal, protein: totalProt } : d
+      );
+      return { ...prev, meals: updatedMeals, dailyHistory: updatedHistory };
+    });
+    showToast('Meal Updated', 'Macros recalculated', true);
   };
 
   const removeMeal = (id: string) => {
     const today = getTodayStr();
     setState((prev) => {
+      saveUndoSnapshot(prev);
       const updatedMeals = prev.meals.filter((m) => m.id !== id);
       const todayMeals = updatedMeals.filter((m) => m.date === today);
       const totalCal = todayMeals.reduce((acc, m) => acc + m.calories, 0);
@@ -257,17 +300,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       return { ...prev, meals: updatedMeals, dailyHistory: updatedHistory };
     });
+    showToast('Meal Removed', 'Tap Undo to restore', true);
   };
 
   const addWater = (ml: number) => {
     setState((prev) => {
+      saveUndoSnapshot(prev);
       const next = Math.max(0, prev.waterMlToday + ml);
       const updatedHistory = prev.dailyHistory.map((d, idx) =>
         idx === prev.dailyHistory.length - 1 ? { ...d, waterMl: next } : d
       );
       return { ...prev, waterMlToday: next, dailyHistory: updatedHistory };
     });
-    if (ml > 0) showToast('Hydration Updated', `+${ml} ml logged`);
+    if (ml > 0) showToast('Hydration Updated', `+${ml} ml logged`, true);
   };
 
   const toggleSupplement = (id: string) => {
@@ -521,8 +566,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setSyncId,
         activeToast,
         dismissToast: () => setActiveToast(null),
+        undoLastAction,
         toggleScheduleBlock,
         addMeal,
+        updateMeal,
         removeMeal,
         addWater,
         toggleSupplement,

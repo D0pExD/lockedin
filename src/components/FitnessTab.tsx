@@ -6,6 +6,7 @@ import {
   Droplets,
   Dumbbell,
   Flame,
+  Pencil,
   Pill,
   Plus,
   Scale,
@@ -19,6 +20,7 @@ export const FitnessTab: React.FC = () => {
   const {
     state,
     addMeal,
+    updateMeal,
     removeMeal,
     addWater,
     toggleSupplement,
@@ -31,6 +33,11 @@ export const FitnessTab: React.FC = () => {
   const [mealProt, setMealProt] = useState('');
   const [mealCarbs, setMealCarbs] = useState('');
   const [mealFats, setMealFats] = useState('');
+
+  const [editingMealId, setEditingMealId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCal, setEditCal] = useState('');
+  const [editProt, setEditProt] = useState('');
 
   const [weightInput, setWeightInput] = useState('');
   const [gymSplit, setGymSplit] = useState('Push (Chest / Shoulders / Triceps)');
@@ -251,26 +258,88 @@ export const FitnessTab: React.FC = () => {
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">
               Logged Today ({todayMeals.length})
             </p>
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {todayMeals.map((m) => (
-                <div
-                  key={m.id}
-                  className="glass-elevated rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{m.name}</p>
-                    <p className="text-xs text-zinc-400 tabular-nums">
-                      {m.time} • {m.calories} kcal • {m.protein}g P • {m.carbs}g C • {m.fats}g F
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => removeMeal(m.id)}
-                    className="p-1.5 text-zinc-500 hover:text-rose-400 transition-colors"
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              {todayMeals.map((m) =>
+                editingMealId === m.id ? (
+                  <div
+                    key={m.id}
+                    className="glass-elevated rounded-2xl p-3 space-y-2 border border-emerald-500/30"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:border-emerald-400"
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        value={editCal}
+                        onChange={(e) => setEditCal(e.target.value)}
+                        placeholder="kcal"
+                        className="w-20 bg-black/40 border border-white/10 rounded-xl px-2 py-1 text-xs tabular-nums"
+                      />
+                      <input
+                        type="number"
+                        value={editProt}
+                        onChange={(e) => setEditProt(e.target.value)}
+                        placeholder="P (g)"
+                        className="w-20 bg-black/40 border border-white/10 rounded-xl px-2 py-1 text-xs tabular-nums"
+                      />
+                      <button
+                        onClick={() => {
+                          updateMeal(m.id, {
+                            name: editName.trim() || m.name,
+                            calories: Number(editCal) || 0,
+                            protein: Number(editProt) || 0,
+                          });
+                          setEditingMealId(null);
+                        }}
+                        className="px-3 py-1 rounded-xl bg-emerald-500 text-black text-xs font-semibold ml-auto"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={() => setEditingMealId(null)}
+                        className="px-2.5 py-1 rounded-xl bg-white/10 text-xs text-zinc-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    key={m.id}
+                    className="glass-elevated rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{m.name}</p>
+                      <p className="text-xs text-zinc-400 tabular-nums">
+                        {m.time} • {m.calories} kcal • {m.protein}g P • {m.carbs}g C • {m.fats}g F
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <button
+                        onClick={() => {
+                          setEditingMealId(m.id);
+                          setEditName(m.name);
+                          setEditCal(String(m.calories));
+                          setEditProt(String(m.protein));
+                        }}
+                        className="p-1.5 text-zinc-400 hover:text-emerald-400 transition-colors"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => removeMeal(m.id)}
+                        className="p-1.5 text-zinc-500 hover:text-rose-400 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )
+              )}
             </div>
           </div>
         </div>

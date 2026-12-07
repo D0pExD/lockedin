@@ -31,6 +31,7 @@ export const ExamsTab: React.FC = () => {
   const [selectedExamId, setSelectedExamId] = useState(state.exams[0].id);
   const [targetUnitId, setTargetUnitId] = useState('');
   const [newTopic, setNewTopic] = useState('');
+  const [onlyHighPrio, setOnlyHighPrio] = useState(false);
 
   // Focus Timer
   const [presetMin, setPresetMin] = useState(50);
@@ -139,9 +140,28 @@ export const ExamsTab: React.FC = () => {
                 80/20 Pass-Guarantee Checklist • Report to venue by 9:30 AM
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> High-ROI Tagged
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setOnlyHighPrio(false)}
+                className={`text-xs font-semibold px-3 py-1 rounded-full transition-colors ${
+                  !onlyHighPrio
+                    ? 'bg-white text-black'
+                    : 'bg-white/8 text-zinc-300 hover:bg-white/15'
+                }`}
+              >
+                All Topics
+              </button>
+              <button
+                onClick={() => setOnlyHighPrio(true)}
+                className={`text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 transition-colors ${
+                  onlyHighPrio
+                    ? 'bg-rose-500 text-white'
+                    : 'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" /> High Priority
+              </button>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -151,33 +171,47 @@ export const ExamsTab: React.FC = () => {
                   {unit.unitName}
                 </p>
                 <div className="space-y-2">
-                  {unit.topics.map((topic) => (
-                    <button
-                      key={topic.id}
-                      onClick={() => toggleTopic(activeExam.id, unit.id, topic.id)}
-                      className="w-full glass-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/10 transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        {topic.done ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-zinc-500 flex-shrink-0" />
+                  {unit.topics
+                    .filter((t) => (onlyHighPrio ? t.highRoi : true))
+                    .map((topic) => (
+                      <button
+                        key={topic.id}
+                        onClick={() => toggleTopic(activeExam.id, unit.id, topic.id)}
+                        className={`w-full glass-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/10 transition-colors border-l-4 ${
+                          topic.done
+                            ? 'border-l-emerald-500/60 opacity-60'
+                            : topic.highRoi
+                            ? 'border-l-rose-500'
+                            : 'border-l-sky-500/60'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          {topic.done ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-zinc-500 flex-shrink-0" />
+                          )}
+                          <span
+                            className={`text-sm ${
+                              topic.done ? 'line-through text-zinc-500' : 'text-zinc-100'
+                            }`}
+                          >
+                            {topic.title}
+                          </span>
+                        </div>
+                        {!topic.done && (
+                          <span
+                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                              topic.highRoi
+                                ? 'bg-rose-500/20 text-rose-300'
+                                : 'bg-sky-500/15 text-sky-300'
+                            }`}
+                          >
+                            {topic.highRoi ? 'High Prio' : 'Core'}
+                          </span>
                         )}
-                        <span
-                          className={`text-sm ${
-                            topic.done ? 'line-through text-zinc-500' : 'text-zinc-100'
-                          }`}
-                        >
-                          {topic.title}
-                        </span>
-                      </div>
-                      {topic.highRoi && !topic.done && (
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 flex-shrink-0">
-                          High ROI
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                      </button>
+                    ))}
                 </div>
               </div>
             ))}
