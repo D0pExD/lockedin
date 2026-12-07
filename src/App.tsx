@@ -35,6 +35,32 @@ const SYNC_BADGE: Record<SyncStatus, { label: string; color: string; bg: string 
   error: { label: 'Sync Error', color: 'text-rose-400', bg: 'bg-rose-500/15' },
 };
 
+const BrandLogo: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 512 512" className={className} aria-hidden="true">
+    <rect width="512" height="512" rx="112" fill="#0B0B0D" stroke="rgba(255,255,255,0.18)" strokeWidth="8" />
+    <path
+      d="M178 214 V168 C178 124 212 92 256 92 C300 92 334 124 334 168 V214"
+      fill="none"
+      stroke="#FFFFFF"
+      strokeWidth="34"
+      strokeLinecap="round"
+    />
+    <rect x="128" y="210" width="256" height="206" rx="48" fill="#FFFFFF" />
+    <text
+      x="256"
+      y="354"
+      textAnchor="middle"
+      fill="#000000"
+      fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', Arial, sans-serif"
+      fontWeight="900"
+      fontSize="146"
+      letterSpacing="-6"
+    >
+      in
+    </text>
+  </svg>
+);
+
 const AppShell: React.FC = () => {
   const [tab, setTab] = useState<TabId>('overview');
   const [syncModalOpen, setSyncModalOpen] = useState(false);
@@ -99,7 +125,7 @@ const AppShell: React.FC = () => {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen p-5 border-r border-white/8">
           <div className="flex items-center gap-2.5 px-2 mb-8">
-            <img src="/favicon.svg?v=3" alt="Locked in" className="w-8 h-8 rounded-xl shadow-md" />
+            <BrandLogo className="w-8 h-8 rounded-xl shadow-md flex-shrink-0" />
             <span className="text-lg font-extrabold tracking-tight text-white">Locked in</span>
             <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider ml-auto">
               FY BCA
@@ -179,7 +205,7 @@ const AppShell: React.FC = () => {
           <header className="flex items-center justify-between mb-5 lg:mb-6">
             <div>
               <div className="flex items-center gap-2 mb-0.5 lg:hidden">
-                <img src="/favicon.svg?v=3" alt="Locked in" className="w-5 h-5 rounded-md" />
+                <BrandLogo className="w-5 h-5 rounded-md flex-shrink-0" />
                 <span className="text-sm font-extrabold tracking-tight text-white">Locked in</span>
                 <span className="text-[11px] text-zinc-400">
                   • {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
