@@ -99,7 +99,7 @@ const AppShell: React.FC = () => {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen p-5 border-r border-white/8">
           <div className="flex items-center gap-2.5 px-2 mb-8">
-            <img src="/favicon.svg" alt="Locked in" className="w-8 h-8 rounded-xl shadow-md" />
+            <img src="/favicon.svg?v=3" alt="Locked in" className="w-8 h-8 rounded-xl shadow-md" />
             <span className="text-lg font-extrabold tracking-tight text-white">Locked in</span>
             <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider ml-auto">
               FY BCA
@@ -179,7 +179,7 @@ const AppShell: React.FC = () => {
           <header className="flex items-center justify-between mb-5 lg:mb-6">
             <div>
               <div className="flex items-center gap-2 mb-0.5 lg:hidden">
-                <img src="/favicon.svg" alt="Locked in" className="w-5 h-5 rounded-md" />
+                <img src="/favicon.svg?v=3" alt="Locked in" className="w-5 h-5 rounded-md" />
                 <span className="text-sm font-extrabold tracking-tight text-white">Locked in</span>
                 <span className="text-[11px] text-zinc-400">
                   • {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
