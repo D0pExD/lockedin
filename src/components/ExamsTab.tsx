@@ -16,9 +16,11 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Search,
   Sparkles,
   Trash2,
   X,
+  Youtube,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DETAILED_GUIDES } from '../data/studyNotes';
@@ -573,6 +575,34 @@ export const ExamsTab: React.FC = () => {
 
                 {/* Modal Scrollable Body */}
                 <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-6">
+                  {/* YouTube Lectures & Contextual Search */}
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytHindiQuery)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold flex items-center gap-1.5 border border-rose-500/25 transition-colors"
+                    >
+                      <Youtube className="w-4 h-4" /> Hindi Lecture
+                    </a>
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytEnglishQuery)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3.5 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 text-xs font-semibold flex items-center gap-1.5 border border-blue-500/25 transition-colors"
+                    >
+                      <Youtube className="w-4 h-4" /> English Lecture
+                    </a>
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytContextQuery)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3.5 py-2 rounded-xl glass-elevated hover:bg-white/10 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 border border-white/10 transition-colors"
+                    >
+                      <Search className="w-3.5 h-3.5" /> Search YT (FY BCA Easy)
+                    </a>
+                  </div>
+
                   <div className="space-y-2.5">
                     <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                       Concept & Formulas

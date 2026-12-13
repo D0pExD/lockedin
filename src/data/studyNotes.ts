@@ -6,6 +6,9 @@ export interface PracticeQuestion {
 
 export interface DetailedUnitGuide {
   unit: string;
+  ytHindiQuery: string;
+  ytEnglishQuery: string;
+  ytContextQuery: string;
   explanation: string[];
   example: string;
   questions: PracticeQuestion[];
@@ -15,6 +18,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
   de: [
     {
       unit: 'UNIT-I — Number Systems, Logic Gates & Boolean Algebra',
+      ytHindiQuery: 'Number System Logic Gates Boolean Algebra Gate Smashers Hindi',
+      ytEnglishQuery: 'Number Systems Logic Gates Boolean Algebra Neso Academy English',
+      ytContextQuery: 'Number Systems Logic Gates Boolean Algebra FY BCA easy explanation',
       explanation: [
         'Binary (base 2) uses 0 and 1. Decimal (base 10) uses 0–9. Octal (base 8) uses 0–7. Hexadecimal (base 16) uses 0–9 and A–F (A=10..F=15).',
         'Binary → Decimal: multiply each bit by 2^position from right (starting at 0) and sum. Decimal → Binary: divide by 2 repeatedly and read remainders bottom-to-top.',
@@ -38,6 +44,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-II — K-Maps & SOP / POS Simplification',
+      ytHindiQuery: 'K Map SOP POS simplification Gate Smashers Hindi',
+      ytEnglishQuery: 'Karnaugh Map K-Map SOP POS Neso Academy English',
+      ytContextQuery: 'K-Map simplification SOP POS FY BCA easy numericals',
       explanation: [
         'SOP (Sum of Products): minterms (m) where output is 1, e.g., AB + A’B. POS (Product of Sums): maxterms (M) where output is 0.',
         'Karnaugh Map (K-Map): visual grid used to simplify Boolean expressions without algebra.',
@@ -60,6 +69,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-III — Combinational Circuits (Adders, MUX, Decoders)',
+      ytHindiQuery: 'Half Adder Full Adder Multiplexer Decoder Gate Smashers Hindi',
+      ytEnglishQuery: 'Combinational Circuits Adder Multiplexer Decoder Neso Academy',
+      ytContextQuery: 'Half Full Adder MUX DEMUX Decoder FY BCA easy explanation',
       explanation: [
         'Combinational Circuit: output depends ONLY on current inputs (no memory).',
         'Half Adder adds 2 bits (A, B): Sum = A⊕B, Carry = A·B. Full Adder adds 3 bits (A, B, Cin): Sum = A⊕B⊕Cin, Cout = AB + BCin + ACin.',
@@ -82,6 +94,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-IV & V — Flip-Flops, Registers & Counters',
+      ytHindiQuery: 'SR JK D T Flip Flop Shift Register Counter Gate Smashers Hindi',
+      ytEnglishQuery: 'Flip Flops SR JK D T Registers Counters Neso Academy',
+      ytContextQuery: 'Flip Flops Registers Counters FY BCA easy explanation',
       explanation: [
         'Sequential Circuit: output depends on current input + previous state (has memory).',
         'SR Flip-Flop: S=1,R=0 → Set (1); S=0,R=1 → Reset (0); S=1,R=1 → Invalid. D Flip-Flop: Q(next)=D (stores 1 bit).',
@@ -107,6 +122,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
   cprog: [
     {
       unit: 'UNIT-I & II — Basics, Operators, Conditions & Loops',
+      ytHindiQuery: 'C Programming Operators Loops if else switch CodeWithHarry Hindi',
+      ytEnglishQuery: 'C Programming Basics Loops Operators Jenny Lectures English',
+      ytContextQuery: 'C Programming basics loops operators FY BCA easy',
       explanation: [
         'C Program Structure: #include <stdio.h> → int main() { ... return 0; }. Format specifiers: %d (int), %f (float), %c (char), %s (string).',
         'Operators: Logical (&&, ||, !), Bitwise (&, |, ^, <<, >>), Ternary (cond ? a : b).',
@@ -129,6 +147,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-III — Functions, Recursion & Arrays',
+      ytHindiQuery: 'C Functions Recursion 1D 2D Arrays CodeWithHarry Hindi',
+      ytEnglishQuery: 'Functions Recursion Arrays in C Jenny Lectures English',
+      ytContextQuery: 'C Functions Recursion Arrays FY BCA easy programs',
       explanation: [
         'Function: reusable block of code: return_type name(params) { ... }. Declare prototype before main() if defined after.',
         'Recursion: a function calling itself with a base condition to stop (e.g. fact(n) = n * fact(n-1), if(n<=1) return 1;).',
@@ -150,6 +171,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-IV & V — Strings, Structures, Pointers & Files',
+      ytHindiQuery: 'C Strings Structures Pointers File Handling CodeWithHarry Hindi',
+      ytEnglishQuery: 'Pointers Structures Strings File Handling C Jenny Lectures',
+      ytContextQuery: 'C Pointers Structures Strings File Handling FY BCA easy',
       explanation: [
         'Strings: char s[20]; terminated by \'\\0\'. <string.h>: strlen(s), strcpy(d,s), strcmp(a,b)==0, strcat(d,s).',
         'Structures: struct Student { int roll; char name[20]; }; groups mixed types. Storage classes: auto, static, extern, register.',
@@ -175,6 +199,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
   stats: [
     {
       unit: 'UNIT-I — Descriptive Statistics (Mean, Median, Mode, SD)',
+      ytHindiQuery: 'Mean Median Mode Quartiles Standard Deviation Gajendra Purohit Hindi',
+      ytEnglishQuery: 'Mean Median Mode Standard Deviation StatQuest English',
+      ytContextQuery: 'Mean Median Mode Standard Deviation FY BCA easy numericals',
       explanation: [
         'Mean (x̄) = Σx / n (ungrouped) or Σ(f·x) / Σf (grouped).',
         'Median = middle value after sorting. Grouped: L + [(N/2 - cf) / f] × h.',
@@ -197,6 +224,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-II — Correlation & Regression',
+      ytHindiQuery: 'Karl Pearson Correlation Rank Regression Gajendra Purohit Hindi',
+      ytEnglishQuery: 'Correlation and Regression Coefficient StatQuest English',
+      ytContextQuery: 'Correlation Regression Lines FY BCA easy numericals',
       explanation: [
         'Correlation (r) measures strength & direction of linear relationship (-1 ≤ r ≤ +1).',
         'Karl Pearson’s r = Cov(X,Y) / (σx · σy). Spearman’s Rank ρ = 1 - [6 Σd² / n(n² - 1)].',
@@ -219,6 +249,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-III, IV & V — Probability, Bayes’ Theorem & Distributions',
+      ytHindiQuery: 'Bayes Theorem Binomial Poisson Normal Distribution Gajendra Purohit Hindi',
+      ytEnglishQuery: 'Bayes Theorem Binomial Poisson Normal Distribution StatQuest',
+      ytContextQuery: 'Bayes Theorem Binomial Poisson Normal FY BCA easy numericals',
       explanation: [
         'Conditional Probability: P(A|B) = P(A∩B) / P(B). Multiplication: P(A∩B) = P(A)·P(B|A).',
         'Bayes’ Theorem (GUARANTEED): P(Ai|B) = [P(Ai)·P(B|Ai)] / Σ[P(Aj)·P(B|Aj)].',
@@ -244,6 +277,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
   dbms: [
     {
       unit: 'UNIT-I & II — DBMS Basics & ER Model',
+      ytHindiQuery: 'DBMS File System ER Diagram Gate Smashers Hindi',
+      ytEnglishQuery: 'DBMS Architecture ER Model Neso Academy English',
+      ytContextQuery: 'DBMS File System ER Diagram FY BCA easy explanation',
       explanation: [
         'File System Drawbacks: data redundancy, inconsistency, no concurrency, weak security. DBMS solves all of these with ACID properties.',
         'ER Diagram Symbols: Rectangle = Entity, Double Rectangle = Weak Entity, Oval = Attribute, Diamond = Relationship, Underlined = Primary Key.',
@@ -265,6 +301,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-III & IV — Keys, Closure & Normalization (1NF–3NF)',
+      ytHindiQuery: 'Keys Closure Normalization 1NF 2NF 3NF Gate Smashers Hindi',
+      ytEnglishQuery: 'Database Normalization 1NF 2NF 3NF Keys English',
+      ytContextQuery: 'DBMS Keys Normalization 1NF 2NF 3NF FY BCA easy',
       explanation: [
         'Super Key: any set of columns uniquely identifying a row. Candidate Key: minimal Super Key. Primary Key: chosen Candidate Key (no NULLs).',
         'Foreign Key: column referencing Primary Key of another table (maintains referential integrity).',
@@ -286,6 +325,9 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     },
     {
       unit: 'UNIT-V — SQL (DDL, DML, Joins, Group By)',
+      ytHindiQuery: 'SQL DDL DML Joins Group By Having Gate Smashers Hindi',
+      ytEnglishQuery: 'SQL Joins Group By Having Subqueries English',
+      ytContextQuery: 'SQL DDL DML Joins Group By FY BCA easy queries',
       explanation: [
         'DDL (structure): CREATE TABLE, ALTER TABLE, DROP TABLE. DML (data): INSERT, UPDATE, DELETE, SELECT.',
         'Execution Order: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY.',
