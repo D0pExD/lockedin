@@ -219,16 +219,46 @@ export const INITIAL_STATE: AppState = {
       units: [
         {
           id: 'de-u1',
-          unitName: 'UNIT-I (Done in Class)',
+          unitName: 'UNIT-I — Number Systems & Logic Gates',
           topics: [
-            { id: 'de-1', title: 'Number Systems & Conversions (Binary, Octal, Hex)', highRoi: true, done: false },
-            { id: 'de-2', title: 'Logic Gates & Boolean Algebra Basics', highRoi: true, done: false },
+            { id: 'de-1', title: 'Number Systems & Conversions (Binary, Octal, Hex, 1s/2s Complement)', highRoi: true, done: false },
+            { id: 'de-2', title: 'Logic Gates (AND, OR, NOT, NAND, NOR, XOR, XNOR) & Universal Gates', highRoi: true, done: false },
+            { id: 'de-3', title: 'Boolean Algebra Laws & De Morgan’s Theorems', highRoi: true, done: false },
           ],
         },
         {
           id: 'de-u2',
-          unitName: 'UNIT-II to V (Add Ma’am Notes Here)',
-          topics: [],
+          unitName: 'UNIT-II — K-Maps & Simplification',
+          topics: [
+            { id: 'de-4', title: 'SOP & POS Forms (Minterms & Maxterms)', highRoi: true, done: false },
+            { id: 'de-5', title: 'Karnaugh Map (2, 3, 4 Variable K-Map Simplification)', highRoi: true, done: false },
+            { id: 'de-6', title: 'Don’t Care Conditions', highRoi: false, done: false },
+          ],
+        },
+        {
+          id: 'de-u3',
+          unitName: 'UNIT-III — Combinational Circuits',
+          topics: [
+            { id: 'de-7', title: 'Half Adder, Full Adder & Half/Full Subtractor', highRoi: true, done: false },
+            { id: 'de-8', title: 'Multiplexer (4:1, 8:1 MUX) & Demultiplexer (DEMUX)', highRoi: true, done: false },
+            { id: 'de-9', title: 'Encoders, Decoders & Magnitude Comparators', highRoi: false, done: false },
+          ],
+        },
+        {
+          id: 'de-u4',
+          unitName: 'UNIT-IV — Sequential Circuits & Flip-Flops',
+          topics: [
+            { id: 'de-10', title: 'Latches vs Flip-Flops (Clocked SR, D, JK, T Flip-Flops)', highRoi: true, done: false },
+            { id: 'de-11', title: 'JK Master-Slave Flip-Flop & Race-Around Condition', highRoi: true, done: false },
+          ],
+        },
+        {
+          id: 'de-u5',
+          unitName: 'UNIT-V — Registers & Counters',
+          topics: [
+            { id: 'de-12', title: 'Shift Registers (SISO, SIPO, PISO, PIPO)', highRoi: true, done: false },
+            { id: 'de-13', title: 'Asynchronous (Ripple) & Synchronous Counters (MOD-N)', highRoi: true, done: false },
+          ],
         },
       ],
     },

@@ -16,6 +16,40 @@ export const BUILTIN_NOTES: Record<string, UnitNote[]> = {
         'De Morgan’s Laws: (A + B)’ = A’ · B’  |  (A · B)’ = A’ + B’.',
       ],
     },
+    {
+      unit: 'UNIT-II — K-Maps & SOP / POS',
+      points: [
+        'SOP (Sum of Products): AND terms ORed together (e.g. AB + A’B). POS (Product of Sums): OR terms ANDed together.',
+        'K-Map Rules: group 1s in powers of 2 (1, 2, 4, 8, 16). Bigger groups = simpler expression. Wrap-around edges are allowed!',
+        'Don’t Care (X): treat X as 1 only if it helps make a bigger group; otherwise ignore it.',
+      ],
+    },
+    {
+      unit: 'UNIT-III — Combinational Circuits',
+      points: [
+        'Half Adder (2 inputs A, B): Sum = A ⊕ B, Carry = A · B.',
+        'Full Adder (3 inputs A, B, Cin): Sum = A ⊕ B ⊕ Cin, Cout = AB + BCin + ACin.',
+        'MUX (Multiplexer): Many-to-One data selector (2^n inputs, n select lines, 1 output). DEMUX: One-to-Many.',
+        'Decoder: n inputs → 2^n outputs (e.g. 3-to-8 decoder). Encoder: 2^n inputs → n outputs.',
+      ],
+    },
+    {
+      unit: 'UNIT-IV — Flip-Flops',
+      points: [
+        'SR Flip-Flop: S=1,R=0 → Set (1); S=0,R=1 → Reset (0); S=1,R=1 → Invalid!',
+        'JK Flip-Flop: fixes SR invalid state — J=1,K=1 → Toggle (flips output).',
+        'D Flip-Flop (Data/Delay): Q(next) = D. T Flip-Flop (Toggle): T=1 toggles, T=0 holds.',
+        'Race-Around Condition: happens in JK when J=K=1 and clock pulse is too long → fixed by Master-Slave JK.',
+      ],
+    },
+    {
+      unit: 'UNIT-V — Registers & Counters',
+      points: [
+        'Shift Register: chain of D Flip-Flops storing/shifting n bits (SISO, SIPO, PISO, PIPO).',
+        'Ripple (Async) Counter: clock only goes to first FF; next FFs triggered by previous output (slower, simpler).',
+        'Synchronous Counter: same clock goes to ALL FFs simultaneously (faster, no ripple delay).',
+      ],
+    },
   ],
   cprog: [
     {
