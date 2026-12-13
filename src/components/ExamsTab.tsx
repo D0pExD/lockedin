@@ -1,37 +1,79 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  BookOpen,
   CheckCircle2,
   Circle,
+  ExternalLink,
   Flame,
   GraduationCap,
+  HelpCircle,
+  Link2,
   Pause,
   Play,
   Plus,
   RotateCcw,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 const SPRINT_PLAN = [
-  { days: 'Dec 8 – Dec 10', focus: 'Prob & Stats (Units I–III) + DBMS (Units I–IV)', tag: 'Front-Load' },
-  { days: 'Dec 11 – Dec 13', focus: 'C Programming (Units I–V) + Stats IV–V + SQL', tag: 'Core Sprint' },
-  { days: 'Dec 14 – Dec 16', focus: '100% Digital Electronics (Unit 1 + Notes + PYQs)', tag: 'DE Clutch' },
-  { days: 'Dec 17 (10:30 AM)', focus: 'EXAM 1: Digital Electronics → PM: C Units I–III', tag: 'Exam Day' },
-  { days: 'Dec 18', focus: 'C Programming Full Revision + 10 Must-Do Programs', tag: 'Gap Day' },
-  { days: 'Dec 19 (10:30 AM)', focus: 'EXAM 2: C Programming → PM: Stats Formulas', tag: 'Exam Day' },
-  { days: 'Dec 20', focus: 'Prob & Stats Bayes, Correlation, Binomial/Poisson/Normal', tag: 'Gap Day' },
-  { days: 'Dec 21 (10:30 AM)', focus: 'EXAM 3: Prob & Stats → PM: DBMS Units I–III', tag: 'Exam Day' },
-  { days: 'Dec 22', focus: 'DBMS Normalization (1NF–3NF) + ER + SQL Joins', tag: 'Gap Day' },
+  { days: 'Dec 13 (Today)', focus: 'Digital Electronics Units 1–3 (Number Systems, Gates, Boolean)', tag: 'DE Start' },
+  { days: 'Dec 14 / 15 (Non-Mumbai)', focus: 'DE Units 4–5 + Prob & Stats Units I–II (Mean/SD + Correlation)', tag: 'DE + PS' },
+  { days: 'Dec 14 / 15 (Mumbai Day)', focus: 'Travel Day — Skim DE formulas & diagrams only', tag: 'Mumbai' },
+  { days: 'Dec 16', focus: '70% DE Full Revision + PYQs • 30% Prob & Stats (Bayes Theorem)', tag: 'DE Clutch' },
+  { days: 'Dec 17 (10:30 AM)', focus: 'EXAM 1: Digital Electronics → PM: C (Arrays, Strings, Pointers)', tag: 'Exam 1' },
+  { days: 'Dec 18', focus: 'C Programming Full Day (10 Must-Do Programs + File Handling)', tag: 'C Gap' },
+  { days: 'Dec 19 (10:30 AM)', focus: 'EXAM 2: C Programming → PM: Prob & Stats Units I–III', tag: 'Exam 2' },
+  { days: 'Dec 20', focus: 'Prob & Stats Units IV–V (Binomial, Poisson, Normal + Numericals)', tag: 'PS Gap' },
+  { days: 'Dec 21 (10:30 AM)', focus: 'EXAM 3: Prob & Stats → PM: DBMS (File vs DBMS + ER Diagrams)', tag: 'Exam 3' },
+  { days: 'Dec 22', focus: 'DBMS Normalization (1NF–3NF) + Keys + SQL Joins & Group By', tag: 'DBMS Gap' },
   { days: 'Dec 23 (10:30 AM)', focus: 'EXAM 4: DBMS → SEMESTER CLEARED', tag: 'Finish Line' },
 ];
 
+const CHEAT_SHEETS: Record<string, string[]> = {
+  de: [
+    'Number Systems: Binary ↔ Decimal ↔ Octal ↔ Hex (group 3 bits for Octal, 4 bits for Hex)',
+    'Boolean Laws: De Morgan’s (A+B)’ = A’·B’ and (A·B)’ = A’+B’',
+    'Gates: NAND & NOR are Universal Gates; XOR = A’B + AB’',
+  ],
+  cprog: [
+    'Call by Reference: pass &a, &b to swap(int *x, int *y)',
+    'Strings: strlen(s), strcpy(d,s), strcmp(a,b)==0, strcat(d,s)',
+    'File Modes: "r" (read), "w" (write/overwrite), "a" (append) + fopen/fclose',
+  ],
+  stats: [
+    'Pearson r = Cov(X,Y) / (σx · σy) | Rank ρ = 1 - (6Σd²) / (n(n²-1))',
+    'Bayes’ Theorem: P(Ai|B) = [P(Ai)·P(B|Ai)] / Σ[P(Aj)·P(B|Aj)]',
+    'Binomial: P(X=r) = nCr p^r q^(n-r) | Poisson: (e^-λ · λ^r) / r!',
+  ],
+  dbms: [
+    '1NF: Atomic values | 2NF: No partial dependency | 3NF: No transitive dependency',
+    'SQL Order: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY',
+    'Joins: INNER (matching), LEFT (all left + matching), RIGHT (all right + matching)',
+  ],
+};
+
 export const ExamsTab: React.FC = () => {
-  const { state, toggleTopic, addTopicToExam, addStudyMinutes } = useStore();
+  const {
+    state,
+    toggleTopic,
+    addTopicToExam,
+    addNoteLink,
+    removeNoteLink,
+    addDoubt,
+    toggleDoubt,
+    removeDoubt,
+    addStudyMinutes,
+  } = useStore();
   const [selectedExamId, setSelectedExamId] = useState(state.exams[0].id);
   const [targetUnitId, setTargetUnitId] = useState('');
   const [newTopic, setNewTopic] = useState('');
   const [onlyHighPrio, setOnlyHighPrio] = useState(false);
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteUrl, setNoteUrl] = useState('');
+  const [doubtText, setDoubtText] = useState('');
 
   // Focus Timer
   const [presetMin, setPresetMin] = useState(50);
@@ -309,12 +351,12 @@ export const ExamsTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Dec 8-23 Sprint Roadmap */}
+          {/* Sprint Roadmap */}
           <div className="glass-card rounded-3xl p-6">
             <h3 className="text-base font-bold flex items-center gap-2 mb-3">
-              <Flame className="w-4 h-4 text-orange-400" /> Dec 8 – Dec 23 Sprint Plan
+              <Flame className="w-4 h-4 text-orange-400" /> Dec 13 – Dec 23 Sprint Plan
             </h3>
-            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
               {SPRINT_PLAN.map((item) => (
                 <div
                   key={item.days}
@@ -330,6 +372,141 @@ export const ExamsTab: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Quick Cheat Sheet */}
+          <div className="glass-card rounded-3xl p-6">
+            <h3 className="text-base font-bold flex items-center gap-2 mb-3">
+              <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Quick Cheat Sheet
+            </h3>
+            <ul className="space-y-2">
+              {(CHEAT_SHEETS[activeExam.id] ?? []).map((line) => (
+                <li key={line} className="glass-elevated rounded-xl px-3 py-2 text-xs text-zinc-200 leading-relaxed">
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Notes & Links Vault */}
+          <div className="glass-card rounded-3xl p-6 space-y-3">
+            <h3 className="text-base font-bold flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-blue-400" /> {activeExam.code} Notes & Links
+            </h3>
+            <div className="space-y-2">
+              {(activeExam.notes ?? []).length === 0 && (
+                <p className="text-xs text-zinc-500">No links saved yet. Add Drive/PDF/YouTube links below.</p>
+              )}
+              {(activeExam.notes ?? []).map((n) => (
+                <div key={n.id} className="glass-elevated rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <a
+                    href={n.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-blue-300 hover:underline flex items-center gap-1.5 truncate"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" /> {n.title}
+                  </a>
+                  <button
+                    onClick={() => removeNoteLink(activeExam.id, n.id)}
+                    className="text-zinc-500 hover:text-rose-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!noteTitle.trim() || !noteUrl.trim()) return;
+                addNoteLink(activeExam.id, noteTitle.trim(), noteUrl.trim());
+                setNoteTitle('');
+                setNoteUrl('');
+              }}
+              className="space-y-2 pt-2 border-t border-white/10"
+            >
+              <input
+                type="text"
+                placeholder="Note title (e.g. Ma'am Unit 2-5 PDF)"
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  placeholder="https://drive.google.com/..."
+                  value={noteUrl}
+                  onChange={(e) => setNoteUrl(e.target.value)}
+                  className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-400"
+                />
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-xl bg-blue-500 text-white text-xs font-semibold"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Doubts Tracker */}
+          <div className="glass-card rounded-3xl p-6 space-y-3">
+            <h3 className="text-base font-bold flex items-center gap-2">
+              <HelpCircle className="w-4 h-4 text-amber-400" /> {activeExam.code} Doubts
+            </h3>
+            <div className="space-y-2">
+              {(activeExam.doubts ?? []).length === 0 && (
+                <p className="text-xs text-zinc-500">Log any doubt while studying so you don’t forget it.</p>
+              )}
+              {(activeExam.doubts ?? []).map((d) => (
+                <div key={d.id} className="glass-elevated rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => toggleDoubt(activeExam.id, d.id)}
+                    className="flex items-center gap-2 text-left min-w-0 flex-1"
+                  >
+                    {d.resolved ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    )}
+                    <span className={`text-xs truncate ${d.resolved ? 'line-through text-zinc-500' : 'text-zinc-100'}`}>
+                      {d.question}
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => removeDoubt(activeExam.id, d.id)}
+                    className="text-zinc-500 hover:text-rose-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!doubtText.trim()) return;
+                addDoubt(activeExam.id, doubtText.trim());
+                setDoubtText('');
+              }}
+              className="flex gap-2 pt-2 border-t border-white/10"
+            >
+              <input
+                type="text"
+                placeholder="Add a doubt (e.g. Bayes denominator?)"
+                value={doubtText}
+                onChange={(e) => setDoubtText(e.target.value)}
+                className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="submit"
+                className="px-3.5 py-2 rounded-xl bg-amber-500 text-black text-xs font-semibold"
+              >
+                Add
+              </button>
+            </form>
           </div>
         </div>
       </div>

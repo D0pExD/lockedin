@@ -38,6 +38,11 @@ interface StoreContextValue {
   addGymSession: (session: Omit<GymSession, 'id' | 'date'>) => void;
   toggleTopic: (examId: string, unitId: string, topicId: string) => void;
   addTopicToExam: (examId: string, unitId: string, title: string, highRoi: boolean) => void;
+  addNoteLink: (examId: string, title: string, url: string) => void;
+  removeNoteLink: (examId: string, noteId: string) => void;
+  addDoubt: (examId: string, question: string) => void;
+  toggleDoubt: (examId: string, doubtId: string) => void;
+  removeDoubt: (examId: string, doubtId: string) => void;
   addStudyMinutes: (mins: number) => void;
   toggleReminder: (id: string) => void;
   addReminder: (rem: Omit<ReminderItem, 'id'>) => void;
@@ -358,16 +363,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ex.id !== examId
           ? ex
           : {
-              ...ex,
-              units: ex.units.map((u) =>
-                u.id !== unitId
-                  ? u
-                  : {
-                      ...u,
-                      topics: u.topics.map((t) => (t.id === topicId ? { ...t, done: !t.done } : t)),
-                    }
-              ),
-            }
+            ...ex,
+            units: ex.units.map((u) =>
+              u.id !== unitId
+                ? u
+                : {
+                  ...u,
+                  topics: u.topics.map((t) => (t.id === topicId ? { ...t, done: !t.done } : t)),
+                }
+            ),
+          }
       ),
     }));
   };
@@ -379,22 +384,85 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ex.id !== examId
           ? ex
           : {
+            ...ex,
+            units: ex.units.map((u) =>
+              u.id !== unitId
+                ? u
+                : {
+                  ...u,
+                  topics: [
+                    ...u.topics,
+                    { id: `t-${Date.now()}`, title, highRoi, done: false },
+                  ],
+                }
+            ),
+          }
+      ),
+    }));
+    showToast('Topic Added', title);
+  };
+
+  const addNoteLink = (examId: string, title: string, url: string) => {
+    setState((prev) => ({
+      ...prev,
+      exams: prev.exams.map((ex) =>
+        ex.id !== examId
+          ? ex
+          : { ...ex, notes: [...(ex.notes ?? []), { id: `n-${Date.now()}`, title, url }] }
+      ),
+    }));
+    showToast('Note Link Saved', title);
+  };
+
+  const removeNoteLink = (examId: string, noteId: string) => {
+    setState((prev) => ({
+      ...prev,
+      exams: prev.exams.map((ex) =>
+        ex.id !== examId ? ex : { ...ex, notes: (ex.notes ?? []).filter((n) => n.id !== noteId) }
+      ),
+    }));
+  };
+
+  const addDoubt = (examId: string, question: string) => {
+    setState((prev) => ({
+      ...prev,
+      exams: prev.exams.map((ex) =>
+        ex.id !== examId
+          ? ex
+          : {
               ...ex,
-              units: ex.units.map((u) =>
-                u.id !== unitId
-                  ? u
-                  : {
-                      ...u,
-                      topics: [
-                        ...u.topics,
-                        { id: `t-${Date.now()}`, title, highRoi, done: false },
-                      ],
-                    }
+              doubts: [...(ex.doubts ?? []), { id: `d-${Date.now()}`, question, resolved: false }],
+            }
+      ),
+    }));
+    showToast('Doubt Logged', question);
+  };
+
+  const toggleDoubt = (examId: string, doubtId: string) => {
+    setState((prev) => ({
+      ...prev,
+      exams: prev.exams.map((ex) =>
+        ex.id !== examId
+          ? ex
+          : {
+              ...ex,
+              doubts: (ex.doubts ?? []).map((d) =>
+                d.id === doubtId ? { ...d, resolved: !d.resolved } : d
               ),
             }
       ),
     }));
-    showToast('Topic Added', title);
+  };
+
+  const removeDoubt = (examId: string, doubtId: string) => {
+    setState((prev) => ({
+      ...prev,
+      exams: prev.exams.map((ex) =>
+        ex.id !== examId
+          ? ex
+          : { ...ex, doubts: (ex.doubts ?? []).filter((d) => d.id !== doubtId) }
+      ),
+    }));
   };
 
   const addStudyMinutes = (mins: number) => {
@@ -577,6 +645,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addGymSession,
         toggleTopic,
         addTopicToExam,
+        addNoteLink,
+        removeNoteLink,
+        addDoubt,
+        toggleDoubt,
+        removeDoubt,
         addStudyMinutes,
         toggleReminder,
         addReminder,

@@ -77,6 +77,18 @@ export interface SyllabusUnit {
   topics: SyllabusTopic[];
 }
 
+export interface StudyNoteLink {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface DoubtItem {
+  id: string;
+  question: string;
+  resolved: boolean;
+}
+
 export interface ExamSubject {
   id: string;
   code: string;
@@ -84,6 +96,8 @@ export interface ExamSubject {
   date: string; // ISO e.g. "2026-12-17T10:30:00+05:30"
   color: string;
   units: SyllabusUnit[];
+  notes?: StudyNoteLink[];
+  doubts?: DoubtItem[];
 }
 
 export interface ReminderItem {
