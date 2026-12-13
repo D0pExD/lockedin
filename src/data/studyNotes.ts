@@ -1,185 +1,309 @@
-export interface UnitNote {
-  unit: string;
-  points: string[];
+export interface PracticeQuestion {
+  q: string;
+  type: 'MCQ' | 'Short' | 'Numerical' | 'Long';
+  ans: string;
 }
 
-export const BUILTIN_NOTES: Record<string, UnitNote[]> = {
+export interface DetailedUnitGuide {
+  unit: string;
+  explanation: string[];
+  example: string;
+  questions: PracticeQuestion[];
+}
+
+export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
   de: [
     {
-      unit: 'UNIT-I — Number Systems & Logic Gates',
-      points: [
-        'Binary (base 2) → Decimal: multiply each bit by 2^position from right (e.g. 1011₂ = 8+0+2+1 = 11₁₀).',
-        'Decimal → Binary: divide by 2 repeatedly and read remainders bottom-to-top.',
-        'Binary ↔ Octal: group 3 bits from right | Binary ↔ Hex: group 4 bits from right (10=A, 11=B, 12=C, 13=D, 14=E, 15=F).',
-        'Basic Gates: AND (A·B), OR (A+B), NOT (A’). Universal Gates: NAND & NOR (can build any gate).',
-        'XOR (A ⊕ B = A’B + AB’): output 1 when inputs are DIFFERENT. XNOR: output 1 when inputs are SAME.',
-        'De Morgan’s Laws: (A + B)’ = A’ · B’  |  (A · B)’ = A’ + B’.',
+      unit: 'UNIT-I — Number Systems, Logic Gates & Boolean Algebra',
+      explanation: [
+        'Binary (base 2) uses 0 and 1. Decimal (base 10) uses 0–9. Octal (base 8) uses 0–7. Hexadecimal (base 16) uses 0–9 and A–F (A=10..F=15).',
+        'Binary → Decimal: multiply each bit by 2^position from right (starting at 0) and sum. Decimal → Binary: divide by 2 repeatedly and read remainders bottom-to-top.',
+        'Binary ↔ Octal: group 3 bits from right. Binary ↔ Hex: group 4 bits from right.',
+        'Logic Gates: AND (Y=A·B), OR (Y=A+B), NOT (Y=A’). Universal Gates: NAND and NOR (any circuit can be built using only NAND or only NOR).',
+        'XOR (A⊕B = A’B + AB’): output is 1 when inputs are DIFFERENT. De Morgan’s Laws: (A+B)’ = A’·B’ and (A·B)’ = A’+B’.',
+      ],
+      example: 'Convert (25)₁₀ to Binary: 25÷2=12 R1, 12÷2=6 R0, 6÷2=3 R0, 3÷2=1 R1, 1÷2=0 R1 → (11001)₂. Convert (110101)₂ to Octal: group 3 bits (110)(101) → (65)₈.',
+      questions: [
+        { q: 'Convert (45)₁₀ to Binary.', type: 'Numerical', ans: '(101101)₂' },
+        { q: 'Convert (1011011)₂ to Hexadecimal.', type: 'Numerical', ans: 'Group 4 bits: (0101)(1011) = (5B)₁₆' },
+        { q: 'Which gates are called Universal Gates?', type: 'MCQ', ans: 'NAND and NOR gates' },
+        { q: 'State De Morgan’s two theorems.', type: 'Short', ans: '(A+B)’ = A’·B’ and (A·B)’ = A’+B’' },
+        { q: 'Find 2’s complement of (1010)₂.', type: 'Numerical', ans: '1’s comp = 0101; add 1 → 0110' },
+        { q: 'When is the output of an XOR gate HIGH (1)?', type: 'Short', ans: 'When the two inputs are different (one 0, one 1).' },
+        { q: 'Simplify Boolean expression: A + A’B.', type: 'Numerical', ans: 'A + A’B = (A+A’)(A+B) = 1·(A+B) = A + B' },
+        { q: 'Convert (3F)₁₆ to Decimal.', type: 'Numerical', ans: '3×16¹ + 15×16⁰ = 48 + 15 = 63' },
+        { q: 'Why is NAND gate called a universal gate? Draw NOT, AND, OR using NAND.', type: 'Long', ans: 'Because NOT = NAND(A,A), AND = NAND followed by NOT, OR = invert inputs then NAND.' },
+        { q: 'Subtract (1010)₂ - (0111)₂ using 2’s complement.', type: 'Long', ans: '2’s comp of 0111 = 1001. 1010 + 1001 = 10011 → discard carry → 0011 (3).' },
       ],
     },
     {
-      unit: 'UNIT-II — K-Maps & SOP / POS',
-      points: [
-        'SOP (Sum of Products): AND terms ORed together (e.g. AB + A’B). POS (Product of Sums): OR terms ANDed together.',
-        'K-Map Rules: group 1s in powers of 2 (1, 2, 4, 8, 16). Bigger groups = simpler expression. Wrap-around edges are allowed!',
-        'Don’t Care (X): treat X as 1 only if it helps make a bigger group; otherwise ignore it.',
+      unit: 'UNIT-II — K-Maps & SOP / POS Simplification',
+      explanation: [
+        'SOP (Sum of Products): minterms (m) where output is 1, e.g., AB + A’B. POS (Product of Sums): maxterms (M) where output is 0.',
+        'Karnaugh Map (K-Map): visual grid used to simplify Boolean expressions without algebra.',
+        'Rules: Group adjacent 1s in powers of 2 (1, 2, 4, 8, 16). Always make the LARGEST possible group. Overlapping and wrap-around (edges/corners) are allowed.',
+        'Don’t Care (d or X): treat X as 1 only if it helps form a bigger group; otherwise ignore it.',
+      ],
+      example: 'For F(A,B,C) = Σm(0,1,2,3): all 4 cells in A=0 row are 1 → group of 4 → B and C cancel out → F = A’.',
+      questions: [
+        { q: 'In a 3-variable K-map, how many cells are there?', type: 'MCQ', ans: '2³ = 8 cells' },
+        { q: 'A group of 4 adjacent 1s in a 4-variable K-map eliminates how many variables?', type: 'MCQ', ans: '2 variables' },
+        { q: 'What is a Minterm vs Maxterm?', type: 'Short', ans: 'Minterm is a product term where output=1; Maxterm is a sum term where output=0.' },
+        { q: 'Simplify F(A,B) = Σm(1,2,3) using K-map.', type: 'Numerical', ans: 'Group (1,3)=B, Group (2,3)=A → F = A + B' },
+        { q: 'What is a Don’t Care condition?', type: 'Short', ans: 'Input combinations that never occur or whose output doesn’t matter, marked X.' },
+        { q: 'Simplify F(A,B,C) = Σm(0,2,4,6).', type: 'Numerical', ans: 'All even minterms (C=0) → F = C’' },
+        { q: 'Convert F = A + BC into canonical SOP form.', type: 'Numerical', ans: 'A(B+B’)(C+C’) + (A+A’)BC = Σm(3,4,5,6,7)' },
+        { q: 'Why is Gray code (00, 01, 11, 10) used to label K-map axes?', type: 'Short', ans: 'So adjacent cells differ by only 1 bit.' },
+        { q: 'Simplify F(A,B,C,D) = Σm(0,1,2,4,5,6,8,9,12,13,14) using K-map.', type: 'Long', ans: 'Group quads/octets → F = C’ + BD’ + A’D’ (verify on 4×4 grid).' },
+        { q: 'Simplify F(A,B,C,D) = Σm(1,3,7,11,15) + d(0,2,5).', type: 'Long', ans: 'Use d(0,2,5) to form quads → F = CD + A’D.' },
       ],
     },
     {
-      unit: 'UNIT-III — Combinational Circuits',
-      points: [
-        'Half Adder (2 inputs A, B): Sum = A ⊕ B, Carry = A · B.',
-        'Full Adder (3 inputs A, B, Cin): Sum = A ⊕ B ⊕ Cin, Cout = AB + BCin + ACin.',
-        'MUX (Multiplexer): Many-to-One data selector (2^n inputs, n select lines, 1 output). DEMUX: One-to-Many.',
-        'Decoder: n inputs → 2^n outputs (e.g. 3-to-8 decoder). Encoder: 2^n inputs → n outputs.',
+      unit: 'UNIT-III — Combinational Circuits (Adders, MUX, Decoders)',
+      explanation: [
+        'Combinational Circuit: output depends ONLY on current inputs (no memory).',
+        'Half Adder adds 2 bits (A, B): Sum = A⊕B, Carry = A·B. Full Adder adds 3 bits (A, B, Cin): Sum = A⊕B⊕Cin, Cout = AB + BCin + ACin.',
+        'Multiplexer (MUX): Many-to-One data selector (2^n data inputs, n select lines, 1 output). Demultiplexer (DEMUX): One-to-Many.',
+        'Decoder: converts n-bit binary input into 2^n unique output lines (e.g. 3-to-8 decoder). Encoder: reverse of decoder.',
+      ],
+      example: 'A 8:1 MUX has 8 data inputs (D0–D7) and 3 select lines (S2, S1, S0) because 2³ = 8.',
+      questions: [
+        { q: 'How many select lines does a 16:1 MUX need?', type: 'MCQ', ans: '4 select lines (2⁴ = 16)' },
+        { q: 'Write the Sum and Carry equations of a Half Adder.', type: 'Short', ans: 'Sum = A ⊕ B, Carry = A · B' },
+        { q: 'Difference between Half Adder and Full Adder?', type: 'Short', ans: 'Half Adder adds 2 bits (no Cin); Full Adder adds 3 bits (includes Cin).' },
+        { q: 'Implement a Full Adder using two Half Adders and an OR gate.', type: 'Long', ans: 'HA1(A,B)→S1,C1; HA2(S1,Cin)→Sum,C2; Cout = C1 + C2.' },
+        { q: 'What is a Multiplexer? Give one real-world use.', type: 'Short', ans: 'Data selector that routes one of many inputs to one output (used in ALU/communications).' },
+        { q: 'How many outputs does a 4-to-16 Decoder have?', type: 'MCQ', ans: '16 outputs' },
+        { q: 'Write truth table of a 2:1 MUX.', type: 'Numerical', ans: 'S=0 → Y=I0; S=1 → Y=I1. Y = S’I0 + SI1.' },
+        { q: 'What is a Half Subtractor? Write Difference & Borrow.', type: 'Short', ans: 'Diff = A ⊕ B, Borrow = A’ · B' },
+        { q: 'Design a 4:1 MUX with block diagram, truth table, and equation.', type: 'Long', ans: 'Y = S1’S0’I0 + S1’S0I1 + S1S0’I2 + S1S0I3.' },
+        { q: 'Explain 3-to-8 Decoder with truth table.', type: 'Long', ans: '3 inputs (A,B,C) activate exactly one of Y0–Y7.' },
       ],
     },
     {
-      unit: 'UNIT-IV — Flip-Flops',
-      points: [
-        'SR Flip-Flop: S=1,R=0 → Set (1); S=0,R=1 → Reset (0); S=1,R=1 → Invalid!',
-        'JK Flip-Flop: fixes SR invalid state — J=1,K=1 → Toggle (flips output).',
-        'D Flip-Flop (Data/Delay): Q(next) = D. T Flip-Flop (Toggle): T=1 toggles, T=0 holds.',
-        'Race-Around Condition: happens in JK when J=K=1 and clock pulse is too long → fixed by Master-Slave JK.',
+      unit: 'UNIT-IV & V — Flip-Flops, Registers & Counters',
+      explanation: [
+        'Sequential Circuit: output depends on current input + previous state (has memory).',
+        'SR Flip-Flop: S=1,R=0 → Set (1); S=0,R=1 → Reset (0); S=1,R=1 → Invalid. D Flip-Flop: Q(next)=D (stores 1 bit).',
+        'JK Flip-Flop: fixes SR invalid state; J=1,K=1 → Toggle. Race-Around Condition happens in JK when J=K=1 and clock pulse is too wide → solved by Master-Slave JK.',
+        'Shift Registers (SISO, SIPO, PISO, PIPO) shift/store bits. Counters: Ripple (Async) is slower; Synchronous is faster (shared clock).',
       ],
-    },
-    {
-      unit: 'UNIT-V — Registers & Counters',
-      points: [
-        'Shift Register: chain of D Flip-Flops storing/shifting n bits (SISO, SIPO, PISO, PIPO).',
-        'Ripple (Async) Counter: clock only goes to first FF; next FFs triggered by previous output (slower, simpler).',
-        'Synchronous Counter: same clock goes to ALL FFs simultaneously (faster, no ripple delay).',
+      example: 'A 4-bit Ripple Counter has 4 Flip-Flops and counts from 0000 (0) to 1111 (15) → MOD-16.',
+      questions: [
+        { q: 'Which Flip-Flop is known as a Data/Delay Flip-Flop?', type: 'MCQ', ans: 'D Flip-Flop' },
+        { q: 'What happens in JK Flip-Flop when J=1 and K=1?', type: 'MCQ', ans: 'Output toggles (flips to opposite state)' },
+        { q: 'What is the Race-Around Condition and how is it fixed?', type: 'Short', ans: 'Multiple toggling during one clock pulse when J=K=1; fixed by Master-Slave JK or edge triggering.' },
+        { q: 'How many Flip-Flops are needed for a MOD-16 counter?', type: 'Numerical', ans: '4 Flip-Flops (2⁴ = 16)' },
+        { q: 'Difference between Latch and Flip-Flop?', type: 'Short', ans: 'Latch is level-triggered; Flip-Flop is edge-triggered (uses clock).' },
+        { q: 'List the 4 types of Shift Registers.', type: 'Short', ans: 'SISO, SIPO, PISO, PIPO' },
+        { q: 'Difference between Synchronous and Asynchronous Counter?', type: 'Short', ans: 'Sync shares one clock (fast); Async ripples output as clock (slower).' },
+        { q: 'Write the characteristic table of SR Flip-Flop.', type: 'Numerical', ans: '00→Hold, 01→0, 10→1, 11→Invalid' },
+        { q: 'Explain JK Master-Slave Flip-Flop with neat diagram.', type: 'Long', ans: 'Master triggers on +ve edge, Slave on -ve edge (inverted clock), preventing race-around.' },
+        { q: 'Explain 4-bit SISO Shift Register with timing/steps.', type: 'Long', ans: '4 D-FFs in series; 1 bit enters per clock, takes 4 clocks to load & 4 to shift out.' },
       ],
     },
   ],
+
   cprog: [
     {
-      unit: 'UNIT-I — Basics, Data Types & Operators',
-      points: [
-        'Structure: #include <stdio.h> → int main() { ... return 0; }.',
-        'Data Types: int (%d, 4B), float (%f, 4B), double (%lf, 8B), char (%c, 1B).',
-        'Logical: && (AND), || (OR), ! (NOT) | Bitwise: & (AND), | (OR), ^ (XOR), << (left shift ×2), >> (right shift ÷2).',
-        'Ternary: (cond) ? true_val : false_val; (short if-else).',
+      unit: 'UNIT-I & II — Basics, Operators, Conditions & Loops',
+      explanation: [
+        'C Program Structure: #include <stdio.h> → int main() { ... return 0; }. Format specifiers: %d (int), %f (float), %c (char), %s (string).',
+        'Operators: Logical (&&, ||, !), Bitwise (&, |, ^, <<, >>), Ternary (cond ? a : b).',
+        'Loops: for(init; cond; inc) when iterations are known; while(cond) checks before running; do { } while(cond); runs AT LEAST ONCE.',
+        'break exits the loop immediately; continue skips the rest of the current iteration.',
       ],
-    },
-    {
-      unit: 'UNIT-II — Decision Making & Loops',
-      points: [
-        'switch(var): only works with int or char; always put break; after each case to avoid fall-through.',
-        'for(init; cond; inc): best when count is known. while(cond): entry-controlled. do { } while(cond);: runs at least ONCE.',
-        'break: exits the loop immediately | continue: skips current iteration and jumps to next.',
+      example: 'Check Prime: loop i from 2 to n/2; if(n % i == 0) { flag=1; break; }. If flag==0 && n>1 → Prime.',
+      questions: [
+        { q: 'Which loop executes at least once even if condition is false?', type: 'MCQ', ans: 'do-while loop' },
+        { q: 'What is the output of 5 & 3 in C?', type: 'Numerical', ans: '0101 & 0011 = 0001 → 1' },
+        { q: 'Difference between = and == in C?', type: 'Short', ans: '= is assignment; == is equality comparison.' },
+        { q: 'Difference between break and continue?', type: 'Short', ans: 'break terminates loop; continue skips to next iteration.' },
+        { q: 'Write a C program to check if a number is Even or Odd using ternary (?:).', type: 'Short', ans: '(n%2==0) ? printf("Even") : printf("Odd");' },
+        { q: 'What happens if you forget break in a switch case?', type: 'Short', ans: 'Fall-through occurs: subsequent cases also execute.' },
+        { q: 'Trace output: int x=5; printf("%d %d", x++, ++x);', type: 'Numerical', ans: 'Undefined/compiler-dependent; typically 6 7 or 5 7 (avoid modifying twice).' },
+        { q: 'Write a C program to print Fibonacci series up to n terms.', type: 'Long', ans: 'a=0, b=1; loop n times: print a, next=a+b, a=b, b=next.' },
+        { q: 'Write a C program to check whether a number is Palindrome (e.g. 121).', type: 'Long', ans: 'Reverse digits using while(n>0){ rev=rev*10+n%10; n/=10; } and compare with original.' },
+        { q: 'Write a C program to print a right-angled star triangle of n rows.', type: 'Long', ans: 'Outer loop i=1..n, inner loop j=1..i printing "*".' },
       ],
     },
     {
       unit: 'UNIT-III — Functions, Recursion & Arrays',
-      points: [
-        'Function: return_type name(params) { ... }. Declare prototype before main() if defined below.',
-        'Recursion: function calling itself with a base case (e.g. fact(n) = n * fact(n-1), base: if(n<=1) return 1;).',
-        '1D Array: int a[5] = {1,2,3,4,5}; (index 0 to n-1). 2D Array: int m[3][3]; (nested loops for matrix add/transpose).',
+      explanation: [
+        'Function: reusable block of code: return_type name(params) { ... }. Declare prototype before main() if defined after.',
+        'Recursion: a function calling itself with a base condition to stop (e.g. fact(n) = n * fact(n-1), if(n<=1) return 1;).',
+        '1D Array: int a[5]; (indices 0 to 4). 2D Array: int m[3][3]; (rows × cols, needs nested loops).',
+      ],
+      example: 'Recursive Factorial: int fact(int n) { if(n<=1) return 1; return n * fact(n-1); }',
+      questions: [
+        { q: 'Array index in C always starts from?', type: 'MCQ', ans: '0' },
+        { q: 'What is a base case in recursion?', type: 'Short', ans: 'The stopping condition that prevents infinite recursion.' },
+        { q: 'How do you pass a 1D array to a function?', type: 'Short', ans: 'void fun(int arr[], int n) and call fun(a, 5);' },
+        { q: 'Write a recursive function to find nth Fibonacci number.', type: 'Numerical', ans: 'if(n<=1) return n; return fib(n-1)+fib(n-2);' },
+        { q: 'Difference between 1D and 2D array?', type: 'Short', ans: '1D is a linear list; 2D is a table/matrix with rows and columns.' },
+        { q: 'What is the size in bytes of int arr[10] (4-byte int)?', type: 'Numerical', ans: '40 bytes' },
+        { q: 'Write a C program for Linear Search in an array.', type: 'Long', ans: 'Loop i=0..n-1; if(a[i]==key) { found=1; break; }' },
+        { q: 'Write a C program to add two 3×3 matrices.', type: 'Long', ans: 'Nested loops i,j: c[i][j] = a[i][j] + b[i][j];' },
+        { q: 'Write a C program to find Transpose of a matrix.', type: 'Long', ans: 't[j][i] = a[i][j];' },
+        { q: 'Write a C program to sort an array using Bubble Sort.', type: 'Long', ans: 'Nested loops comparing a[j] > a[j+1] and swapping.' },
       ],
     },
     {
-      unit: 'UNIT-IV — Strings, Structures & Storage Classes',
-      points: [
-        'String: char s[20]; ends with \'\\0\'. Header <string.h>: strlen(s), strcpy(dest,src), strcat(a,b), strcmp(a,b)==0.',
-        'Structure: struct Student { int roll; char name[20]; float marks; }; — groups different data types. Access with dot (s.roll).',
-        'Storage Classes: auto (local default), static (retains value between calls), extern (global across files), register (stored in CPU register).',
+      unit: 'UNIT-IV & V — Strings, Structures, Pointers & Files',
+      explanation: [
+        'Strings: char s[20]; terminated by \'\\0\'. <string.h>: strlen(s), strcpy(d,s), strcmp(a,b)==0, strcat(d,s).',
+        'Structures: struct Student { int roll; char name[20]; }; groups mixed types. Storage classes: auto, static, extern, register.',
+        'Pointers: int *p = &a; (*p = value, &a = address). Call by Reference passes &a, &b so function can modify originals.',
+        'Files: FILE *fp = fopen("f.txt","r"); Modes: "r", "w", "a". Always fclose(fp);.',
       ],
-    },
-    {
-      unit: 'UNIT-V — Pointers, Files & Macros',
-      points: [
-        'Pointer: stores address. int *p = &a; (*p gives value at address, &a gives address).',
-        'Call by Value: passes copy (original unchanged). Call by Reference: passes &a, &b (original changes — used for swap).',
-        'File Handling: FILE *fp = fopen("data.txt", "r"); Modes: "r" (read), "w" (write/overwrite), "a" (append). Always fclose(fp);.',
-        'Macro: #define PI 3.14  |  #define SQR(x) ((x)*(x)) (replaced before compilation).',
+      example: 'Swap using Pointers: void swap(int *x, int *y) { int t=*x; *x=*y; *y=t; }',
+      questions: [
+        { q: 'Which character marks the end of a string in C?', type: 'MCQ', ans: 'Null character (\\0)' },
+        { q: 'What does strcmp("abc", "abc") return?', type: 'MCQ', ans: '0' },
+        { q: 'What is a Pointer? What do & and * mean?', type: 'Short', ans: 'Variable storing memory address; & is address-of, * is dereference (value-at).' },
+        { q: 'Difference between Call by Value and Call by Reference?', type: 'Short', ans: 'Value passes a copy (original safe); Reference passes address (original modified).' },
+        { q: 'Explain static storage class.', type: 'Short', ans: 'Retains its value across multiple function calls; initialized once.' },
+        { q: 'List file opening modes in C.', type: 'Short', ans: '"r" (read), "w" (write/create), "a" (append), "r+", "w+", "a+".' },
+        { q: 'What is a Macro? Give example.', type: 'Short', ans: '#define PI 3.14 — preprocessor text substitution before compilation.' },
+        { q: 'Write a C program to check if a string is Palindrome.', type: 'Long', ans: 'Compare s[i] with s[len-1-i] from both ends.' },
+        { q: 'Write a C program using Array of Structures to store 5 students (roll, name, marks).', type: 'Long', ans: 'struct Student s[5]; loop to scanf and printf.' },
+        { q: 'Write a C program to swap two numbers using Call by Reference.', type: 'Long', ans: 'swap(&a, &b) using int *x, int *y.' },
       ],
     },
   ],
+
   stats: [
     {
-      unit: 'UNIT-I — Descriptive Statistics',
-      points: [
-        'Mean (x̄) = Σx / n (ungrouped) | Σ(f·x) / Σf (grouped).',
-        'Median: middle value after sorting. For grouped: L + [(N/2 - cf) / f] × h.',
-        'Mode: most frequent value. Grouped: L + [(f1 - f0) / (2f1 - f0 - f2)] × h.',
-        'Quartiles: Q1 (25%), Q2 (Median, 50%), Q3 (75%). Standard Deviation (σ) = √[Σ(x - x̄)² / n].',
+      unit: 'UNIT-I — Descriptive Statistics (Mean, Median, Mode, SD)',
+      explanation: [
+        'Mean (x̄) = Σx / n (ungrouped) or Σ(f·x) / Σf (grouped).',
+        'Median = middle value after sorting. Grouped: L + [(N/2 - cf) / f] × h.',
+        'Mode = most frequent value. Grouped: L + [(f1 - f0) / (2f1 - f0 - f2)] × h.',
+        'Quartiles divide data into 4 parts (Q1=25%, Q2=Median, Q3=75%). Standard Deviation σ = √[Σ(x - x̄)² / n].',
+      ],
+      example: 'Data: 2, 4, 6, 8, 10 → Mean = 30/5 = 6. Median = 6. Variance = [(16+4+0+4+16)/5] = 8 → SD = √8 = 2.83.',
+      questions: [
+        { q: 'Find Mean of 10, 20, 30, 40, 50.', type: 'Numerical', ans: '150 / 5 = 30' },
+        { q: 'Find Median of 12, 5, 8, 19, 3.', type: 'Numerical', ans: 'Sort: 3, 5, 8, 12, 19 → Median = 8' },
+        { q: 'Which measure of central tendency is affected most by extreme values?', type: 'MCQ', ans: 'Mean' },
+        { q: 'Write the empirical relation between Mean, Median, and Mode.', type: 'Short', ans: 'Mode = 3 Median - 2 Mean' },
+        { q: 'What is Standard Deviation?', type: 'Short', ans: 'Square root of variance; measures spread of data around the mean.' },
+        { q: 'If Variance = 25, what is Standard Deviation?', type: 'Numerical', ans: '√25 = 5' },
+        { q: 'Write the formula for Q1 in grouped data.', type: 'Short', ans: 'Q1 = L + [(N/4 - cf) / f] × h' },
+        { q: 'Calculate SD for: 4, 6, 8, 10, 12.', type: 'Numerical', ans: 'Mean=8; Σ(x-8)²=40; Var=8; SD=2.83' },
+        { q: 'Find Mean, Median, and Mode for a grouped frequency table (0-10:4, 10-20:6, 20-30:10, 30-40:5).', type: 'Long', ans: 'N=25; Mean=21.4, Median=22.5, Mode=24.44' },
+        { q: 'Explain Quartiles and Mean Deviation with formulas.', type: 'Long', ans: 'Q1, Q2, Q3 divide sorted data into 4 quarters; MD = Σ|x - x̄| / n.' },
       ],
     },
     {
       unit: 'UNIT-II — Correlation & Regression',
-      points: [
-        'Karl Pearson’s r = Cov(X,Y) / (σx · σy). Always lies between -1 and +1.',
-        'Spearman’s Rank Correlation ρ = 1 - [6 Σd² / n(n² - 1)] (d = difference of ranks).',
-        'Regression Line Y on X: (Y - Ȳ) = byx (X - X̄) where byx = r · (σy / σx).',
-        'Regression Line X on Y: (X - X̄) = bxy (Y - Ȳ) where bxy = r · (σx / σy). Note: r = √(byx · bxy).',
+      explanation: [
+        'Correlation (r) measures strength & direction of linear relationship (-1 ≤ r ≤ +1).',
+        'Karl Pearson’s r = Cov(X,Y) / (σx · σy). Spearman’s Rank ρ = 1 - [6 Σd² / n(n² - 1)].',
+        'Regression Line Y on X: (Y - Ȳ) = byx(X - X̄) where byx = r(σy/σx).',
+        'Regression Line X on Y: (X - X̄) = bxy(Y - Ȳ) where bxy = r(σx/σy). Key identity: r = √(byx · bxy).',
+      ],
+      example: 'If byx = 0.8 and bxy = 0.45, then r = √(0.8 × 0.45) = √0.36 = +0.6.',
+      questions: [
+        { q: 'Correlation coefficient r always lies between?', type: 'MCQ', ans: '-1 and +1' },
+        { q: 'If byx = 0.9 and bxy = 0.4, find r.', type: 'Numerical', ans: '√(0.36) = +0.6' },
+        { q: 'What does r = 0 indicate?', type: 'Short', ans: 'No linear correlation between X and Y.' },
+        { q: 'Write Spearman’s Rank Correlation formula.', type: 'Short', ans: 'ρ = 1 - [6 Σd² / n(n² - 1)]' },
+        { q: 'Why are there two regression lines?', type: 'Short', ans: 'One predicts Y from X (Y on X), the other predicts X from Y (X on Y).' },
+        { q: 'Where do the two regression lines intersect?', type: 'MCQ', ans: 'At (X̄, Ȳ)' },
+        { q: 'Can both byx and bxy be greater than 1?', type: 'Short', ans: 'No, because their product r² ≤ 1.' },
+        { q: 'Given X̄=10, Ȳ=20, σx=2, σy=5, r=0.8. Find regression line Y on X.', type: 'Numerical', ans: 'byx = 0.8(5/2) = 2 → Y - 20 = 2(X - 10) → Y = 2X' },
+        { q: 'Calculate Karl Pearson’s r for X=(1,2,3,4,5), Y=(2,4,6,8,10).', type: 'Long', ans: 'Perfect positive linear relation → r = +1' },
+        { q: 'Calculate Spearman’s Rank Correlation for 5 students’ ranks in Math & Stats.', type: 'Long', ans: 'Find d = R1 - R2, square d, plug into 1 - 6Σd²/(n(n²-1)).' },
       ],
     },
     {
-      unit: 'UNIT-III — Probability & Bayes’ Theorem',
-      points: [
-        'Addition Theorem: P(A ∪ B) = P(A) + P(B) - P(A ∩ B).',
-        'Conditional Probability: P(A|B) = P(A ∩ B) / P(B). Multiplication: P(A ∩ B) = P(A) · P(B|A).',
-        'Bayes’ Theorem (MUST DO): P(Ai | B) = [P(Ai) · P(B | Ai)] / Σ[P(Aj) · P(B | Aj)].',
+      unit: 'UNIT-III, IV & V — Probability, Bayes’ Theorem & Distributions',
+      explanation: [
+        'Conditional Probability: P(A|B) = P(A∩B) / P(B). Multiplication: P(A∩B) = P(A)·P(B|A).',
+        'Bayes’ Theorem (GUARANTEED): P(Ai|B) = [P(Ai)·P(B|Ai)] / Σ[P(Aj)·P(B|Aj)].',
+        'Binomial (fixed n, prob p): P(X=r) = nCr p^r q^(n-r), Mean=np, Var=npq.',
+        'Poisson (rare events, rate λ): P(X=r) = (e^-λ λ^r)/r!, Mean=λ, Var=λ. Normal: Z = (X - μ)/σ.',
       ],
-    },
-    {
-      unit: 'UNIT-IV — Random Variables & CLT',
-      points: [
-        'PMF (Discrete): P(X = x) ≥ 0 and Σ P(X = x) = 1.',
-        'PDF (Continuous): f(x) ≥ 0 and ∫ f(x) dx = 1. Distribution Function F(x) = P(X ≤ x).',
-        'Central Limit Theorem (CLT): for large sample size n (≥ 30), sample mean approaches Normal Distribution.',
-      ],
-    },
-    {
-      unit: 'UNIT-V — Standard Distributions',
-      points: [
-        'Binomial (fixed n trials, p success): P(X=r) = nCr · p^r · q^(n-r). Mean = np, Variance = npq.',
-        'Poisson (rare events, rate λ): P(X=r) = (e^-λ · λ^r) / r!. Mean = λ, Variance = λ.',
-        'Normal Distribution: bell curve, symmetric around μ. Convert to Z = (X - μ) / σ to use Z-table.',
+      example: 'Coin tossed 3 times (n=3, p=0.5). P(exactly 2 heads) = 3C2 (0.5)²(0.5)¹ = 3 × 0.125 = 0.375.',
+      questions: [
+        { q: 'If P(A)=0.4, P(B)=0.5, P(A∩B)=0.2, find P(A∪B).', type: 'Numerical', ans: '0.4 + 0.5 - 0.2 = 0.7' },
+        { q: 'In Poisson distribution, Mean = Variance = ?', type: 'MCQ', ans: 'λ (lambda)' },
+        { q: 'State Bayes’ Theorem.', type: 'Short', ans: 'P(Ai|B) = [P(Ai)P(B|Ai)] / Σ[P(Aj)P(B|Aj)]' },
+        { q: 'Difference between PMF and PDF?', type: 'Short', ans: 'PMF is for discrete random variables; PDF is for continuous random variables.' },
+        { q: 'State Central Limit Theorem.', type: 'Short', ans: 'For large n, sample mean distribution approaches Normal distribution.' },
+        { q: 'Find Mean and Variance of Binomial(n=100, p=0.2).', type: 'Numerical', ans: 'Mean = np = 20; Var = npq = 100×0.2×0.8 = 16' },
+        { q: 'What is Z-score in Normal Distribution?', type: 'Short', ans: 'Z = (X - μ) / σ (standardizes any normal variable to μ=0, σ=1).' },
+        { q: 'If λ=2 in Poisson, find P(X=0).', type: 'Numerical', ans: 'e⁻² · 2⁰ / 0! = e⁻² ≈ 0.1353' },
+        { q: '2 machines M1 (60%) & M2 (40%) produce 2% & 5% defective items. If a random item is defective, find P(from M2).', type: 'Long', ans: 'Bayes: (0.4×0.05) / (0.6×0.02 + 0.4×0.05) = 0.02 / 0.032 = 0.625' },
+        { q: 'A die is thrown 4 times. Find probability of getting 6 at least once.', type: 'Long', ans: '1 - P(no 6) = 1 - (5/6)⁴ = 1 - 625/1296 = 671/1296' },
       ],
     },
   ],
+
   dbms: [
     {
-      unit: 'UNIT-I — File System vs DBMS',
-      points: [
-        'File System Drawbacks: data redundancy (duplicates), inconsistency, no concurrent access, poor security.',
-        'DBMS Advantages: controls redundancy, enforces constraints/security, supports ACID transactions & backup/recovery.',
-        'Users: DBA (admin), Application Programmers, Sophisticated Users (SQL), Naive Users (end users).',
+      unit: 'UNIT-I & II — DBMS Basics & ER Model',
+      explanation: [
+        'File System Drawbacks: data redundancy, inconsistency, no concurrency, weak security. DBMS solves all of these with ACID properties.',
+        'ER Diagram Symbols: Rectangle = Entity, Double Rectangle = Weak Entity, Oval = Attribute, Diamond = Relationship, Underlined = Primary Key.',
+        'Cardinalities: 1:1 (One-to-One), 1:N (One-to-Many), M:N (Many-to-Many).',
+      ],
+      example: 'College ER: STUDENT (RollNo_PK, Name) —[Enrolls (M:N)]— COURSE (CourseID_PK, Title).',
+      questions: [
+        { q: 'Which symbol represents an Entity in an ER diagram?', type: 'MCQ', ans: 'Rectangle' },
+        { q: 'Which symbol represents a Weak Entity?', type: 'MCQ', ans: 'Double Rectangle' },
+        { q: 'List 4 drawbacks of File Processing System.', type: 'Short', ans: 'Redundancy, inconsistency, difficulty in accessing data, poor security/concurrency.' },
+        { q: 'What is a Derived Attribute? Give example.', type: 'Short', ans: 'Attribute computed from another (e.g., Age from DOB), shown as dashed oval.' },
+        { q: 'Who is a DBA?', type: 'Short', ans: 'Database Administrator — manages schema, security, backups, and performance.' },
+        { q: 'Explain 1:1, 1:N, and M:N cardinalities with examples.', type: 'Short', ans: '1:1 Person-Passport; 1:N Dept-Employees; M:N Student-Course.' },
+        { q: 'Difference between Strong and Weak Entity?', type: 'Short', ans: 'Strong has its own Primary Key; Weak depends on Strong Entity’s key.' },
+        { q: 'Explain 3-level architecture of DBMS (External, Conceptual, Internal).', type: 'Long', ans: 'External=user views, Conceptual=logical schema, Internal=physical storage.' },
+        { q: 'Draw an ER Diagram for a Hospital Management System (Patient, Doctor, Ward).', type: 'Long', ans: 'Entities with PKs, Treats (M:N), Admitted_In (N:1).' },
+        { q: 'Draw an ER Diagram for a Library System (Book, Member, Issue).', type: 'Long', ans: 'Member(ID, Name) —[Issues M:N with IssueDate]— Book(ISBN, Title).' },
       ],
     },
     {
-      unit: 'UNIT-II — ER Model',
-      points: [
-        'Rectangle = Entity | Double Rectangle = Weak Entity | Oval = Attribute | Dashed Oval = Derived Attribute.',
-        'Diamond = Relationship | Underlined Attribute = Primary Key.',
-        'Cardinalities: 1:1 (Person-Passport), 1:N (Dept-Employees), M:N (Students-Courses).',
+      unit: 'UNIT-III & IV — Keys, Closure & Normalization (1NF–3NF)',
+      explanation: [
+        'Super Key: any set of columns uniquely identifying a row. Candidate Key: minimal Super Key. Primary Key: chosen Candidate Key (no NULLs).',
+        'Foreign Key: column referencing Primary Key of another table (maintains referential integrity).',
+        '1NF: Atomic values only (no multi-valued cells). 2NF: 1NF + NO Partial Dependency. 3NF: 2NF + NO Transitive Dependency (non-key → non-key).',
+      ],
+      example: 'If R(A,B,C) has A→B and B→C (with A as PK): A→B→C is a transitive dependency → violates 3NF. Split into R1(A,B) and R2(B,C).',
+      questions: [
+        { q: 'Can a Primary Key contain NULL values?', type: 'MCQ', ans: 'No' },
+        { q: 'Which normal form removes Partial Dependency?', type: 'MCQ', ans: '2NF' },
+        { q: 'Which normal form removes Transitive Dependency?', type: 'MCQ', ans: '3NF' },
+        { q: 'Difference between Super Key and Candidate Key?', type: 'Short', ans: 'Candidate Key is a minimal Super Key (no redundant attributes).' },
+        { q: 'What is a Foreign Key?', type: 'Short', ans: 'Attribute in one table that references the Primary Key of another table.' },
+        { q: 'Given FDs: A→B, B→C, C→D. Find closure A+.', type: 'Numerical', ans: 'A+ = {A, B, C, D}' },
+        { q: 'What are the pitfalls of unnormalized databases?', type: 'Short', ans: 'Insertion, Deletion, and Update anomalies + redundancy.' },
+        { q: 'Explain 1NF with an example.', type: 'Short', ans: 'Split multi-valued column (e.g. Phone={123,456}) into separate rows.' },
+        { q: 'Normalize a Student_Course table from 1NF → 2NF → 3NF with example.', type: 'Long', ans: 'Remove multi-values (1NF) → remove partial dep on composite key (2NF) → remove transitive dep (3NF).' },
+        { q: 'Explain how to convert an ER diagram into Relational Tables.', type: 'Long', ans: 'Entities→Tables, Attributes→Columns, 1:N→FK on N-side, M:N→new junction table.' },
       ],
     },
     {
-      unit: 'UNIT-III — Relational Model, Keys & Closure',
-      points: [
-        'Super Key: any set of attributes that uniquely identifies a row. Candidate Key: minimal Super Key.',
-        'Primary Key: chosen Candidate Key (cannot be NULL). Foreign Key: references Primary Key of another table.',
-        'Closure (X+): start with X, repeatedly add right-hand side of FDs whose left-hand side is already in X+.',
+      unit: 'UNIT-V — SQL (DDL, DML, Joins, Group By)',
+      explanation: [
+        'DDL (structure): CREATE TABLE, ALTER TABLE, DROP TABLE. DML (data): INSERT, UPDATE, DELETE, SELECT.',
+        'Execution Order: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY.',
+        'WHERE filters individual rows BEFORE grouping; HAVING filters groups AFTER GROUP BY.',
+        'Joins: INNER JOIN (only matching rows), LEFT JOIN (all left + matches), RIGHT JOIN (all right + matches).',
       ],
-    },
-    {
-      unit: 'UNIT-IV — Normalization (1NF, 2NF, 3NF)',
-      points: [
-        '1NF: Every cell must have atomic (single) values — no multi-valued attributes.',
-        '2NF: Must be in 1NF + NO Partial Dependency (non-key attribute cannot depend on part of composite key).',
-        '3NF: Must be in 2NF + NO Transitive Dependency (non-key → non-key not allowed).',
-      ],
-    },
-    {
-      unit: 'UNIT-V — SQL',
-      points: [
-        'DDL (structure): CREATE TABLE, ALTER TABLE, DROP TABLE. Constraints: PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK.',
-        'DML (data): INSERT INTO, UPDATE ... SET, DELETE FROM, SELECT ... FROM ... WHERE.',
-        'Operators: IN (list), BETWEEN a AND b, LIKE \'%a%\' (pattern matching).',
-        'Aggregation: COUNT(), SUM(), AVG(), MIN(), MAX(). Use GROUP BY col HAVING condition (HAVING filters groups, WHERE filters rows).',
-        'Joins: INNER JOIN (only matches), LEFT JOIN (all left + matches), RIGHT JOIN (all right + matches).',
+      example: 'SELECT dept, COUNT(*) FROM emp WHERE salary > 20000 GROUP BY dept HAVING COUNT(*) > 3 ORDER BY dept;',
+      questions: [
+        { q: 'Which SQL command deletes a table structure permanently?', type: 'MCQ', ans: 'DROP TABLE' },
+        { q: 'Difference between WHERE and HAVING?', type: 'Short', ans: 'WHERE filters rows before GROUP BY; HAVING filters groups after GROUP BY.' },
+        { q: 'List 5 SQL aggregate functions.', type: 'Short', ans: 'COUNT(), SUM(), AVG(), MIN(), MAX()' },
+        { q: 'Write SQL to create a Student table with id (PK), name (NOT NULL), age (CHECK > 17).', type: 'Numerical', ans: 'CREATE TABLE Student (id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, age INT CHECK (age > 17));' },
+        { q: 'What does LIKE "A%" match?', type: 'MCQ', ans: 'Any string starting with A' },
+        { q: 'Difference between INNER JOIN and LEFT JOIN?', type: 'Short', ans: 'INNER returns only matches; LEFT returns all left rows + matches (NULL if no match).' },
+        { q: 'Write SQL to update salary by 10% for dept = "IT".', type: 'Numerical', ans: 'UPDATE emp SET salary = salary * 1.10 WHERE dept = "IT";' },
+        { q: 'Write SQL using IN and BETWEEN operators.', type: 'Short', ans: 'SELECT * FROM emp WHERE dept IN ("IT","HR") AND age BETWEEN 20 AND 30;' },
+        { q: 'Write SQL queries for: (a) max salary per dept, (b) depts with avg salary > 50000.', type: 'Long', ans: '(a) SELECT dept, MAX(sal) FROM emp GROUP BY dept; (b) ... GROUP BY dept HAVING AVG(sal)>50000;' },
+        { q: 'Explain Nested Subqueries with an example.', type: 'Long', ans: 'SELECT name FROM emp WHERE sal > (SELECT AVG(sal) FROM emp);' },
       ],
     },
   ],

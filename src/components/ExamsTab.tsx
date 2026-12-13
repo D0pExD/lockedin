@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Circle,
   ExternalLink,
   Flame,
@@ -17,7 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { BUILTIN_NOTES } from '../data/studyNotes';
+import { DETAILED_GUIDES } from '../data/studyNotes';
 
 const SPRINT_PLAN = [
   { days: 'Dec 13 (Today)', focus: 'Digital Electronics Units 1–3 (Number Systems, Gates, Boolean)', tag: 'DE Start' },
@@ -75,6 +76,8 @@ export const ExamsTab: React.FC = () => {
   const [noteTitle, setNoteTitle] = useState('');
   const [noteUrl, setNoteUrl] = useState('');
   const [doubtText, setDoubtText] = useState('');
+  const [openUnitIdx, setOpenUnitIdx] = useState<number | null>(0);
+  const [revealedAns, setRevealedAns] = useState<Record<string, boolean>>({});
 
   // Focus Timer
   const [presetMin, setPresetMin] = useState(50);
@@ -375,30 +378,105 @@ export const ExamsTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Cheat Sheet & Built-In Easy Notes */}
-          <div className="glass-card rounded-3xl p-6 space-y-4">
-            <h3 className="text-base font-bold flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Easy-AF Study Notes
-            </h3>
-            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
-              {(BUILTIN_NOTES[activeExam.id] ?? []).map((unit) => (
-                <div key={unit.unit} className="glass-elevated rounded-2xl p-3.5 space-y-1.5">
-                  <p className="text-xs font-bold text-emerald-300">{unit.unit}</p>
-                  <ul className="space-y-1">
-                    {unit.points.map((pt) => (
-                      <li key={pt} className="text-xs text-zinc-200 leading-relaxed flex gap-2">
-                        <span className="text-emerald-400">•</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              {(CHEAT_SHEETS[activeExam.id] ?? []).map((line) => (
-                <div key={line} className="glass-elevated rounded-xl px-3 py-2 text-xs text-zinc-300 leading-relaxed">
-                  ⚡ {line}
-                </div>
-              ))}
+          {/* Detailed Study Material & 10 Questions Dropdowns */}
+          <div className="glass-card rounded-3xl p-6 space-y-3">
+            <div>
+              <h3 className="text-base font-bold flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Detailed Notes & 10 Qs/Unit
+              </h3>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Tap any unit to expand explanation, worked example & 10 mixed exam questions
+              </p>
+            </div>
+            <div className="space-y-2.5">
+              {(DETAILED_GUIDES[activeExam.id] ?? []).map((guide, idx) => {
+                const isOpen = openUnitIdx === idx;
+                return (
+                  <div key={guide.unit} className="glass-elevated rounded-2xl overflow-hidden border border-white/8">
+                    <button
+                      onClick={() => setOpenUnitIdx(isOpen ? null : idx)}
+                      className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors"
+                    >
+                      <span className="text-xs font-bold text-emerald-300">{guide.unit}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-400 transition-transform duration-200 flex-shrink-0 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-4 pb-4 pt-1 space-y-3 border-t border-white/8">
+                            <div className="space-y-1.5">
+                              {guide.explanation.map((p) => (
+                                <p key={p} className="text-xs text-zinc-200 leading-relaxed">
+                                  • {p}
+                                </p>
+                              ))}
+                            </div>
+                            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                                Worked Example
+                              </p>
+                              <p className="text-xs text-zinc-100 leading-relaxed">{guide.example}</p>
+                            </div>
+                            <div className="space-y-2 pt-1">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                                10 Practice Questions
+                              </p>
+                              {guide.questions.map((item, qIdx) => {
+                                const key = `${activeExam.id}-${idx}-${qIdx}`;
+                                const shown = !!revealedAns[key];
+                                const typeColor =
+                                  item.type === 'Long'
+                                    ? 'bg-rose-500/20 text-rose-300'
+                                    : item.type === 'Numerical'
+                                    ? 'bg-amber-500/20 text-amber-300'
+                                    : item.type === 'MCQ'
+                                    ? 'bg-purple-500/20 text-purple-300'
+                                    : 'bg-sky-500/20 text-sky-300';
+                                return (
+                                  <div key={key} className="rounded-xl bg-black/35 p-2.5 space-y-1.5 border border-white/5">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <p className="text-xs text-zinc-100 leading-snug">
+                                        <span className="font-bold text-zinc-400 mr-1">Q{qIdx + 1}.</span>
+                                        {item.q}
+                                      </p>
+                                      <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full flex-shrink-0 ${typeColor}`}>
+                                        {item.type}
+                                      </span>
+                                    </div>
+                                    <button
+                                      onClick={() =>
+                                        setRevealedAns((prev) => ({ ...prev, [key]: !prev[key] }))
+                                      }
+                                      className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+                                    >
+                                      {shown ? 'Hide Answer' : 'Show Answer'}
+                                    </button>
+                                    {shown && (
+                                      <p className="text-xs text-emerald-300 bg-emerald-500/10 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                                        {item.ans}
+                                      </p>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
