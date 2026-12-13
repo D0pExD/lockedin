@@ -583,7 +583,8 @@ export const ExamsTab: React.FC = () => {
                       rel="noreferrer"
                       className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold flex items-center gap-1.5 border border-rose-500/25 transition-colors"
                     >
-                      <Youtube className="w-4 h-4" /> Hindi Lecture
+                      <Youtube className="w-4 h-4 flex-shrink-0" />
+                      <span>Hindi: {guide.ytHindiQuery.replace(' Hindi', '')}</span>
                     </a>
                     <a
                       href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytEnglishQuery)}`}
@@ -591,7 +592,8 @@ export const ExamsTab: React.FC = () => {
                       rel="noreferrer"
                       className="px-3.5 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 text-xs font-semibold flex items-center gap-1.5 border border-blue-500/25 transition-colors"
                     >
-                      <Youtube className="w-4 h-4" /> English Lecture
+                      <Youtube className="w-4 h-4 flex-shrink-0" />
+                      <span>English: {guide.ytEnglishQuery.replace(' English', '')}</span>
                     </a>
                     <a
                       href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytContextQuery)}`}
