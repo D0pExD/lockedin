@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { BUILTIN_NOTES } from '../data/studyNotes';
 
 const SPRINT_PLAN = [
   { days: 'Dec 13 (Today)', focus: 'Digital Electronics Units 1–3 (Number Systems, Gates, Boolean)', tag: 'DE Start' },
@@ -374,18 +375,31 @@ export const ExamsTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Cheat Sheet */}
-          <div className="glass-card rounded-3xl p-6">
-            <h3 className="text-base font-bold flex items-center gap-2 mb-3">
-              <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Quick Cheat Sheet
+          {/* Quick Cheat Sheet & Built-In Easy Notes */}
+          <div className="glass-card rounded-3xl p-6 space-y-4">
+            <h3 className="text-base font-bold flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Easy-AF Study Notes
             </h3>
-            <ul className="space-y-2">
-              {(CHEAT_SHEETS[activeExam.id] ?? []).map((line) => (
-                <li key={line} className="glass-elevated rounded-xl px-3 py-2 text-xs text-zinc-200 leading-relaxed">
-                  {line}
-                </li>
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {(BUILTIN_NOTES[activeExam.id] ?? []).map((unit) => (
+                <div key={unit.unit} className="glass-elevated rounded-2xl p-3.5 space-y-1.5">
+                  <p className="text-xs font-bold text-emerald-300">{unit.unit}</p>
+                  <ul className="space-y-1">
+                    {unit.points.map((pt) => (
+                      <li key={pt} className="text-xs text-zinc-200 leading-relaxed flex gap-2">
+                        <span className="text-emerald-400">•</span>
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+              {(CHEAT_SHEETS[activeExam.id] ?? []).map((line) => (
+                <div key={line} className="glass-elevated rounded-xl px-3 py-2 text-xs text-zinc-300 leading-relaxed">
+                  ⚡ {line}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Notes & Links Vault */}
