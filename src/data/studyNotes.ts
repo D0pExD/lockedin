@@ -9,6 +9,8 @@ export interface DetailedUnitGuide {
   ytHindiQuery: string;
   ytEnglishQuery: string;
   ytContextQuery: string;
+  ytHindiUrl?: string;
+  ytEnglishUrl?: string;
   explanation: string[];
   example: string;
   questions: PracticeQuestion[];
@@ -123,6 +125,7 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     {
       unit: 'UNIT-I & II — Basics, Operators, Conditions & Loops',
       ytHindiQuery: 'C Programming Operators Loops if else switch CodeWithHarry Hindi',
+      ytHindiUrl: 'https://www.youtube.com/watch?v=aZb0iu4uGwA',
       ytEnglishQuery: 'C Programming Basics Loops Operators Jenny Lectures English',
       ytContextQuery: 'C Programming basics loops operators FY BCA easy',
       explanation: [
@@ -148,6 +151,7 @@ export const DETAILED_GUIDES: Record<string, DetailedUnitGuide[]> = {
     {
       unit: 'UNIT-III — Functions, Recursion & Arrays',
       ytHindiQuery: 'C Functions Recursion 1D 2D Arrays CodeWithHarry Hindi',
+      ytHindiUrl: 'https://www.youtube.com/playlist?list=PLu0W_9lII9aiXlHcLx-mDH1Qul38wD3aR',
       ytEnglishQuery: 'Functions Recursion Arrays in C Jenny Lectures English',
       ytContextQuery: 'C Functions Recursion Arrays FY BCA easy programs',
       explanation: [

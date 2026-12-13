@@ -578,7 +578,7 @@ export const ExamsTab: React.FC = () => {
                   {/* YouTube Lectures & Contextual Search */}
                   <div className="flex flex-wrap gap-2">
                     <a
-                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytHindiQuery)}`}
+                      href={guide.ytHindiUrl ?? `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytHindiQuery)}`}
                       target="_blank"
                       rel="noreferrer"
                       className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold flex items-center gap-1.5 border border-rose-500/25 transition-colors"
@@ -587,7 +587,7 @@ export const ExamsTab: React.FC = () => {
                       <span>Hindi: {guide.ytHindiQuery.replace(' Hindi', '')}</span>
                     </a>
                     <a
-                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytEnglishQuery)}`}
+                      href={guide.ytEnglishUrl ?? `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytEnglishQuery)}`}
                       target="_blank"
                       rel="noreferrer"
                       className="px-3.5 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 text-xs font-semibold flex items-center gap-1.5 border border-blue-500/25 transition-colors"
