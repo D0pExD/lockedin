@@ -3,19 +3,22 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpen,
   CheckCircle2,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   ExternalLink,
   Flame,
   GraduationCap,
   HelpCircle,
   Link2,
+  Maximize2,
   Pause,
   Play,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DETAILED_GUIDES } from '../data/studyNotes';
@@ -76,7 +79,7 @@ export const ExamsTab: React.FC = () => {
   const [noteTitle, setNoteTitle] = useState('');
   const [noteUrl, setNoteUrl] = useState('');
   const [doubtText, setDoubtText] = useState('');
-  const [openUnitIdx, setOpenUnitIdx] = useState<number | null>(0);
+  const [readerUnitIdx, setReaderUnitIdx] = useState<number | null>(null);
   const [revealedAns, setRevealedAns] = useState<Record<string, boolean>>({});
 
   // Focus Timer
@@ -378,105 +381,32 @@ export const ExamsTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Detailed Study Material & 10 Questions Dropdowns */}
+          {/* Detailed Study Material & 10 Questions (Opens Center Reader Modal) */}
           <div className="glass-card rounded-3xl p-6 space-y-3">
             <div>
               <h3 className="text-base font-bold flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Detailed Notes & 10 Qs/Unit
+                <BookOpen className="w-4 h-4 text-emerald-400" /> {activeExam.code} Study Reader & 10 Qs/Unit
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Tap any unit to expand explanation, worked example & 10 mixed exam questions
+                Tap any unit to open full-screen distraction-free Study Reader
               </p>
             </div>
-            <div className="space-y-2.5">
-              {(DETAILED_GUIDES[activeExam.id] ?? []).map((guide, idx) => {
-                const isOpen = openUnitIdx === idx;
-                return (
-                  <div key={guide.unit} className="glass-elevated rounded-2xl overflow-hidden border border-white/8">
-                    <button
-                      onClick={() => setOpenUnitIdx(isOpen ? null : idx)}
-                      className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors"
-                    >
-                      <span className="text-xs font-bold text-emerald-300">{guide.unit}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-zinc-400 transition-transform duration-200 flex-shrink-0 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-4 pb-4 pt-1 space-y-3 border-t border-white/8">
-                            <div className="space-y-1.5">
-                              {guide.explanation.map((p) => (
-                                <p key={p} className="text-xs text-zinc-200 leading-relaxed">
-                                  • {p}
-                                </p>
-                              ))}
-                            </div>
-                            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
-                                Worked Example
-                              </p>
-                              <p className="text-xs text-zinc-100 leading-relaxed">{guide.example}</p>
-                            </div>
-                            <div className="space-y-2 pt-1">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                                10 Practice Questions
-                              </p>
-                              {guide.questions.map((item, qIdx) => {
-                                const key = `${activeExam.id}-${idx}-${qIdx}`;
-                                const shown = !!revealedAns[key];
-                                const typeColor =
-                                  item.type === 'Long'
-                                    ? 'bg-rose-500/20 text-rose-300'
-                                    : item.type === 'Numerical'
-                                    ? 'bg-amber-500/20 text-amber-300'
-                                    : item.type === 'MCQ'
-                                    ? 'bg-purple-500/20 text-purple-300'
-                                    : 'bg-sky-500/20 text-sky-300';
-                                return (
-                                  <div key={key} className="rounded-xl bg-black/35 p-2.5 space-y-1.5 border border-white/5">
-                                    <div className="flex items-start justify-between gap-2">
-                                      <p className="text-xs text-zinc-100 leading-snug">
-                                        <span className="font-bold text-zinc-400 mr-1">Q{qIdx + 1}.</span>
-                                        {item.q}
-                                      </p>
-                                      <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full flex-shrink-0 ${typeColor}`}>
-                                        {item.type}
-                                      </span>
-                                    </div>
-                                    <button
-                                      onClick={() =>
-                                        setRevealedAns((prev) => ({ ...prev, [key]: !prev[key] }))
-                                      }
-                                      className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
-                                    >
-                                      {shown ? 'Hide Answer' : 'Show Answer'}
-                                    </button>
-                                    {shown && (
-                                      <p className="text-xs text-emerald-300 bg-emerald-500/10 rounded-lg px-2.5 py-1.5 leading-relaxed">
-                                        {item.ans}
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+            <div className="space-y-2">
+              {(DETAILED_GUIDES[activeExam.id] ?? []).map((guide, idx) => (
+                <button
+                  key={guide.unit}
+                  onClick={() => setReaderUnitIdx(idx)}
+                  className="w-full glass-elevated rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/10 transition-colors border border-white/8 group"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-emerald-300 truncate">{guide.unit}</p>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      {guide.explanation.length} concepts • 1 worked example • {guide.questions.length} Qs
+                    </p>
                   </div>
-                );
-              })}
+                  <Maximize2 className="w-4 h-4 text-zinc-400 group-hover:text-white flex-shrink-0 transition-colors" />
+                </button>
+              ))}
             </div>
           </div>
 
@@ -602,6 +532,150 @@ export const ExamsTab: React.FC = () => {
           </div>
         </div>
       </div>
+      {/* Center-of-Screen Study Reader Modal */}
+      <AnimatePresence>
+        {readerUnitIdx !== null && DETAILED_GUIDES[activeExam.id]?.[readerUnitIdx] && (() => {
+          const guides = DETAILED_GUIDES[activeExam.id];
+          const guide = guides[readerUnitIdx];
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+              onClick={() => setReaderUnitIdx(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0, y: 12 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 12 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                onClick={(e) => e.stopPropagation()}
+                className="glass-card rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden"
+              >
+                {/* Modal Header */}
+                <div className="px-5 sm:px-7 py-4 border-b border-white/10 flex items-center justify-between gap-3 bg-black/40">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                      {activeExam.code} • {activeExam.name}
+                    </p>
+                    <h3 className="text-base sm:text-lg font-bold text-white truncate">
+                      {guide.unit}
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setReaderUnitIdx(null)}
+                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 transition-colors flex-shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Modal Scrollable Body */}
+                <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-6">
+                  <div className="space-y-2.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                      Concept & Formulas
+                    </p>
+                    {guide.explanation.map((p) => (
+                      <p key={p} className="text-sm sm:text-[15px] text-zinc-100 leading-relaxed">
+                        • {p}
+                      </p>
+                    ))}
+                  </div>
+
+                  <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
+                      Worked Example
+                    </p>
+                    <p className="text-sm text-zinc-100 leading-relaxed">{guide.example}</p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                        10 Practice Questions
+                      </p>
+                      <button
+                        onClick={() => {
+                          const next: Record<string, boolean> = { ...revealedAns };
+                          guide.questions.forEach((_, qIdx) => {
+                            next[`${activeExam.id}-${readerUnitIdx}-${qIdx}`] = true;
+                          });
+                          setRevealedAns(next);
+                        }}
+                        className="text-xs font-semibold text-blue-400 hover:text-blue-300"
+                      >
+                        Reveal All Answers
+                      </button>
+                    </div>
+
+                    {guide.questions.map((item, qIdx) => {
+                      const key = `${activeExam.id}-${readerUnitIdx}-${qIdx}`;
+                      const shown = !!revealedAns[key];
+                      const typeColor =
+                        item.type === 'Long'
+                          ? 'bg-rose-500/20 text-rose-300'
+                          : item.type === 'Numerical'
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : item.type === 'MCQ'
+                          ? 'bg-purple-500/20 text-purple-300'
+                          : 'bg-sky-500/20 text-sky-300';
+                      return (
+                        <div key={key} className="glass-elevated rounded-2xl p-4 space-y-2 border border-white/8">
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm text-white leading-relaxed">
+                              <span className="font-bold text-zinc-400 mr-1.5">Q{qIdx + 1}.</span>
+                              {item.q}
+                            </p>
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${typeColor}`}>
+                              {item.type}
+                            </span>
+                          </div>
+                          <button
+                            onClick={() =>
+                              setRevealedAns((prev) => ({ ...prev, [key]: !prev[key] }))
+                            }
+                            className="text-xs font-semibold text-blue-400 hover:text-blue-300"
+                          >
+                            {shown ? 'Hide Answer' : 'Show Detailed Answer'}
+                          </button>
+                          {shown && (
+                            <p className="text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                              {item.ans}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Modal Footer Navigation */}
+                <div className="px-5 sm:px-7 py-3.5 border-t border-white/10 flex items-center justify-between bg-black/40">
+                  <button
+                    disabled={readerUnitIdx === 0}
+                    onClick={() => setReaderUnitIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
+                    className="px-3.5 py-2 rounded-xl glass-elevated text-xs font-semibold flex items-center gap-1 disabled:opacity-35"
+                  >
+                    <ChevronLeft className="w-4 h-4" /> Prev Unit
+                  </button>
+                  <span className="text-xs text-zinc-400 tabular-nums">
+                    Unit {readerUnitIdx + 1} of {guides.length}
+                  </span>
+                  <button
+                    disabled={readerUnitIdx >= guides.length - 1}
+                    onClick={() => setReaderUnitIdx((i) => (i !== null && i < guides.length - 1 ? i + 1 : i))}
+                    className="px-3.5 py-2 rounded-xl glass-elevated text-xs font-semibold flex items-center gap-1 disabled:opacity-35"
+                  >
+                    Next Unit <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
     </div>
   );
 };
